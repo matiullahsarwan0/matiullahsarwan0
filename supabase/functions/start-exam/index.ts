@@ -23,6 +23,7 @@ Deno.serve(async (req: Request) => {
 
   const authHeader = req.headers.get("Authorization");
   if (!authHeader?.startsWith("Bearer ")) return json({ error: "لومړی حساب ته ننوځئ." }, 401);
+
   const url = Deno.env.get("SUPABASE_URL");
   const publishableKey = getKey("SUPABASE_ANON_KEY", "SUPABASE_PUBLISHABLE_KEYS");
   const secretKey = getKey("SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEYS") ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -33,13 +34,21 @@ Deno.serve(async (req: Request) => {
     auth: { persistSession: false },
     global: { headers: { Authorization: "Bearer " + token } },
   });
+
   const { data: authData, error: authError } = await userClient.auth.getUser(token);
   if (authError || !authData.user) return json({ error: "د ننوتلو ناسته ختمه شوې؛ بیا ننوځئ." }, 401);
 
-  const admin = createClient(url, secretKey, { auth: { persistSession: false } });
-  const { data: roleRow, error: roleError } = await admin
+  // Read the role with the same authenticated user context used by the frontend.
+  // RLS allows each user to read their own user_roles row.
+  const { data: roleRow, error: roleError } = await userClient
     .from("user_roles").select("role").eq("user_id", authData.user.id).maybeSingle();
-  if (roleError || roleRow?.role !== "student") return json({ error: "یوازې زده‌کوونکی امتحان پیلولی شي." }, 403);
+
+  if (roleError) return json({ error: "د شاګرد د حساب رول ونه لوستل شو: " + roleError.message }, 500);
+  if (String(roleRow?.role ?? "").trim().toLowerCase() !== "student") {
+    return json({ error: "یوازې شاګرد امتحان پیلولی شي." }, 403);
+  }
+
+  const admin = createClient(url, secretKey, { auth: { persistSession: false } });
 
   let body: { exam_id?: string };
   try { body = await req.json(); } catch { return json({ error: "د غوښتنې معلومات ناسم دي." }, 400); }
@@ -67,5 +76,6 @@ Deno.serve(async (req: Request) => {
     if (insertError.code === "23505") return json({ error: "تاسو دا امتحان مخکې پیل کړی یا ورکړی دی؛ بیا یې نشئ پیلولی." }, 409);
     return json({ error: "د امتحان پیل ثبت نه شو: " + insertError.message }, 500);
   }
+
   return json({ success: true, started_at: startedAt, duration_minutes: exam.duration_minutes || 30 });
 });
