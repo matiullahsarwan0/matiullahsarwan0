@@ -58,9 +58,10 @@ Deno.serve(async (req: Request) => {
   }
 
   const { data: exam, error: examError } = await admin
-    .from("exams").select("id,duration_minutes").eq("id", examId).maybeSingle();
+    .from("exams").select("id,duration_minutes,scheduled_at").eq("id", examId).maybeSingle();
   if (examError) return json({ error: "د امتحان معلومات ونه لوستل شول." }, 500);
   if (!exam) return json({ error: "امتحان ونه موندل شو." }, 404);
+  if (exam.scheduled_at && Date.now() < new Date(exam.scheduled_at).getTime()) return json({ error: "د امتحان ټاکلی وخت لا نه دی رسېدلی." }, 403);
 
   const { data: previous, error: previousError } = await admin
     .from("exam_sessions").select("id").eq("exam_id", examId)
