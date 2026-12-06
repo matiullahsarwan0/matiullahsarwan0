@@ -42,8 +42,6 @@ Deno.serve(async (req: Request) => {
     return json({ error: "یوازې شاګرد امتحان پیلولی شي." }, 403);
   }
 
-  const admin = createClient(url, secretKey, { auth: { persistSession: false } });
-
   let body: { exam_id?: string };
   try { body = await req.json(); } catch { return json({ error: "د غوښتنې معلومات ناسم دي." }, 400); }
   const examId = String(body.exam_id ?? "");
