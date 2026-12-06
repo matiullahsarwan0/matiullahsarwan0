@@ -64,6 +64,22 @@ Deno.serve(async (req: Request) => {
   if (previousError) return json({ error: "د پخواني امتحان حالت ونه لوستل شو." }, 500);
   if (previousAttempt) return json({ error: "تاسو دا امتحان مخکې ورکړی دی؛ بیا یې نشئ ورکولی." }, 409);
 
+  const { data: session, error: sessionError } = await admin
+    .from("exam_sessions").select("started_at,submitted_at")
+    .eq("exam_id", examId).eq("student_id", authData.user.id).maybeSingle();
+  if (sessionError) return json({ error: "د امتحان د پیل معلومات ونه لوستل شول." }, 500);
+  if (!session) return json({ error: "امتحان د سیستم له لارې نه دی پیل شوی؛ بېرته امتحانونو ته لاړ شئ." }, 409);
+  if (session.submitted_at) return json({ error: "دا امتحان مخکې سپارل شوی دی." }, 409);
+
+  const { data: exam, error: examError } = await admin
+    .from("exams").select("duration_minutes").eq("id", examId).maybeSingle();
+  if (examError || !exam) return json({ error: "د امتحان موده ونه لوستل شوه." }, 500);
+  const startedAtMs = new Date(session.started_at).getTime();
+  const deadlineMs = startedAtMs + (Number(exam.duration_minutes) || 30) * 60_000;
+  if (!Number.isFinite(startedAtMs) || Date.now() > deadlineMs + 30_000) {
+    return json({ error: "د امتحان وخت پای ته رسېدلی؛ ځوابونه نور نه منل کېږي." }, 409);
+  }
+
   const { data: questions, error: qError } = await admin
     .from("questions").select("id").eq("exam_id", examId);
   if (qError) return json({ error: "د امتحان پوښتنې ونه لوستل شوې." }, 500);
@@ -100,6 +116,11 @@ Deno.serve(async (req: Request) => {
     }
     return json({ error: "نمرې خوندي نه شوې: " + saveError.message }, 500);
   }
+
+  const { error: sessionUpdateError } = await admin.from("exam_sessions")
+    .update({ submitted_at: new Date().toISOString() })
+    .eq("exam_id", examId).eq("student_id", authData.user.id);
+  if (sessionUpdateError) return json({ error: "نمرې ثبت شوې، خو د امتحان حالت تازه نه شو؛ له مدیر سره اړیکه ونیسئ." }, 500);
 
   return json({ success: true, score, total: questions.length });
 });
