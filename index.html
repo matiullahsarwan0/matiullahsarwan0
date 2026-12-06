@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ps" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مطیع الله څاروان | د ښوونځي مدیریت</title>
+<style>
+:root{--bg:#101113;--panel:#1a1c20;--panel2:#22252a;--gold:#d6b35d;--gold2:#f0d78f;--text:#f5f2e9;--muted:#aaa69b;--line:#34363a;--red:#d96b6b;--green:#78bd91}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid var(--gold);background:var(--gold);color:#171717;padding:10px 16px;border-radius:9px;font-weight:bold}
+button.secondary{background:transparent;color:var(--gold)}button.danger{background:transparent;color:#ff9292;border-color:#a94b4b}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;background:#111316;color:var(--text);margin-top:6px}
+label{display:block;color:var(--muted);font-size:13px;margin:10px 0}.muted{color:var(--muted)}.gold{color:var(--gold)}
+header{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;background:#151619;position:sticky;top:0;z-index:5}
+h1{font-size:20px;margin:0;color:var(--gold)}h2{font-size:19px;margin:0 0 15px}h3{font-size:16px;margin:0 0 10px}
+.wrap{max-width:1200px;margin:auto;padding:22px}.login{max-width:430px;margin:7vh auto;background:var(--panel);padding:26px;border:1px solid var(--gold);border-radius:16px}
+.brand{text-align:center;margin-bottom:22px}.brand .mark{font-size:34px;color:var(--gold)}.brand p{line-height:1.8;color:var(--muted)}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}nav button{background:var(--panel);color:var(--gold);border-color:var(--line)}nav button.active{background:var(--gold);color:#171717}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:17px;margin-bottom:14px}
+.stat{font-size:29px;color:var(--gold);font-weight:bold;margin-top:8px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}.hidden{display:none!important}
+table{width:100%;border-collapse:collapse;margin-top:10px}th,td{padding:11px;border-bottom:1px solid var(--line);text-align:right}th{color:var(--gold)}
+.notice{padding:12px;border:1px solid #66552e;background:#292417;border-radius:9px;color:#ead69e;line-height:1.7}
+.exam-q{padding:14px;background:#141619;border:1px solid var(--line);border-radius:10px;margin:12px 0}
+.choice{display:flex;gap:8px;align-items:center;padding:8px}.choice input{width:auto;margin:0}
+#timer{font-size:22px;color:var(--gold);font-weight:bold}.pill{font-size:12px;padding:4px 9px;border-radius:20px;background:#333;color:var(--gold)}
+footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
+@media(max-width:600px){header{align-items:flex-start;flex-direction:column}.wrap{padding:13px}.login{margin:3vh 12px;padding:20px}table{font-size:13px}}
+</style></head>
+<body>
+<header><div><h1>مطیع الله څاروان</h1><small class="muted">د ښوونځي د امتحانونو او زده‌کوونکو مدیریت سیستم</small></div><div class="row"><span class="pill">تور او طلایي</span><button class="secondary hidden" id="logout" onclick="logout()">وتل</button></div></header>
+<main class="wrap">
+<section id="setup" class="login hidden"><div class="brand"><div class="mark">✦</div><h2>د مدیر لومړنی تنظیم</h2><p>د مدیر حساب جوړ کړئ. پاسورډ مو په خوندي ډول په دې وسیله کې ساتل کېږي.</p></div>
+<label>د مدیر نوم<input id="adminName" placeholder="د مدیر نوم"></label><label>نوی پاسورډ<input id="adminPass" type="password" autocomplete="new-password"></label><label>پاسورډ بیا ولیکئ<input id="adminPass2" type="password"></label><button style="width:100%" onclick="setupAdmin()">حساب جوړول</button><p class="muted">خپل پاسورډ له نورو سره مه شریکوئ.</p></section>
+<section id="login" class="login hidden"><div class="brand"><div class="mark">✦</div><h2>سیستم ته ننوتل</h2><p>د مدیر یا زده‌کوونکي حساب وکاروئ.</p></div>
+<label>یوزرنیم<input id="loginUser" autocomplete="username" placeholder="یوزرنیم"></label><label>پاسورډ<input id="loginPass" type="password" autocomplete="current-password" placeholder="پاسورډ"></label><button style="width:100%" onclick="login()">ننوتل</button><p id="loginErr" class="muted"></p></section>
+<section id="app" class="hidden">
+<div class="between" style="margin-bottom:14px"><div><h2 id="welcome">ښه راغلاست</h2><small class="muted" id="roleLabel"></small></div><span class="pill">آنلاین ازمایښتي نسخه / محلي ډاټا</span></div>
+<nav id="adminNav" class="hidden">
+<button class="active" data-tab="dashboard" onclick="tab('dashboard',this)">لنډیز</button><button data-tab="students" onclick="tab('students',this)">زده‌کوونکي</button><button data-tab="exams" onclick="tab('exams',this)">امتحانونه</button><button data-tab="results" onclick="tab('results',this)">پایلې</button>
+</nav>
+<nav id="studentNav" class="hidden"><button class="active" data-tab="myexams" onclick="tab('myexams',this)">زما امتحانونه</button><button data-tab="myresults" onclick="tab('myresults',this)">زما پایلې</button></nav>
+<section id="dashboard" class="tab"><div class="grid">
+<div class="card"><div class="muted">ټول زده‌کوونکي</div><div class="stat" id="sCount">0</div></div>
+<div class="card"><div class="muted">ټول امتحانونه</div><div class="stat" id="eCount">0</div></div>
+<div class="card"><div class="muted">ثبت شوې پایلې</div><div class="stat" id="rCount">0</div></div></div>
+<div class="card"><h3>ښه راغلاست</h3><p class="muted">له دې ځایه زده‌کوونکي جوړ کړئ، امتحانونه ترتیب کړئ او پایلې وګورئ.</p></div></section>
+<section id="students" class="tab hidden"><div class="card"><h2>نوی زده‌کوونکی</h2><div class="formgrid">
+<label>بشپړ نوم<input id="stName"></label><label>ټولګی<input id="stClass" placeholder="لکه: اووم"></label><label>یوزرنیم<input id="stUser"></label><label>پاسورډ<input id="stPass" type="password"></label></div><button onclick="addStudent()">زده‌کوونکی ثبتول</button></div><div class="card"><h3>د زده‌کوونکو لېست</h3><div id="studentsList"></div></div></section>
+<section id="exams" class="tab hidden"><div class="card"><h2>نوی امتحان جوړول</h2><div class="formgrid">
+<label>د امتحان نوم<input id="exTitle" placeholder="لکه: د ریاضي میاشتنی امتحان"></label><label>مضمون<input id="exSubject"></label><label>ټولګی<input id="exClass"></label><label>د پیل نېټه او وخت<input id="exStart" type="datetime-local"></label><label>موده (دقیقې)<input id="exDuration" type="number" min="1" value="30"></label></div><button onclick="addExam()">امتحان جوړول</button></div><div class="card"><h3>پوښتنې اضافه کول</h3><label>امتحان وټاکئ<select id="qExam"></select></label><label>پوښتنه<textarea id="qText" rows="2"></textarea></label><div class="formgrid"><label>ځواب ۱<input id="q1"></label><label>ځواب ۲<input id="q2"></label><label>ځواب ۳<input id="q3"></label><label>ځواب ۴<input id="q4"></label></div><div class="formgrid"><label>سم ځواب<select id="qCorrect"><option value="0">ځواب ۱</option><option value="1">ځواب ۲</option><option value="2">ځواب ۳</option><option value="3">ځواب ۴</option></select></label><label>نمرې<input id="qPoints" type="number" min="1" value="1"></label></div><button onclick="addQuestion()">پوښتنه اضافه کول</button><div id="examList" style="margin-top:16px"></div></div></section>
+<section id="results" class="tab hidden"><div class="card"><h2>د ټولو پایلو راپور</h2><div id="allResults"></div><button class="secondary" onclick="window.print()">چاپ / PDF</button></div></section>
+<section id="myexams" class="tab hidden"><div class="card"><h2>فعال امتحانونه</h2><div id="availableExams"></div></div></section>
+<section id="myresults" class="tab hidden"><div class="card"><h2>زما پایلې</h2><div id="studentResults"></div></div></section>
+<section id="taking" class="hidden"><div class="card"><div class="between"><h2 id="takingTitle">امتحان</h2><span id="timer">00:00</span></div><div id="questionsArea"></div><button onclick="submitExam()">امتحان سپارل</button></div></section>
+</section></main><footer>د مطیع الله څاروان د ښوونځي مدیریت سیستم — ازمایښتي نسخه</footer>
+<script>
+const KEY='mt_school_demo_v1';let db=JSON.parse(localStorage.getItem(KEY)||'null'),current=null,activeExam=null,tick=null,answers={};
+function save(){localStorage.setItem(KEY,JSON.stringify(db))}
+function el(id){return document.getElementById(id)}
+function init(){if(!db){el('setup').classList.remove('hidden')}else{el('login').classList.remove('hidden')}}
+function setupAdmin(){let n=el('adminName').value.trim(),p=el('adminPass').value;if(!n||p.length<8||p!==el('adminPass2').value){alert('نوم ولیکئ؛ پاسورډ باید لږ تر لږه ۸ توري وي او دواړه یو شان وي.');return}
+db={admin:{name:n,user:'admin',pass:p},students:[],exams:[],results:[]};save();el('setup').classList.add('hidden');el('login').classList.remove('hidden');alert('د مدیر حساب جوړ شو. یوزرنیم: admin')}
+function login(){let u=el('loginUser').value.trim(),p=el('loginPass').value;let student=(db.students||[]).find(s=>s.user===u&&s.pass===p);if(u===db.admin.user&&p===db.admin.pass)current={role:'admin',name:db.admin.name};else if(student)current={role:'student',...student};else{el('loginErr').textContent='یوزرنیم یا پاسورډ ناسم دی.';return}
+el('login').classList.add('hidden');el('app').classList.remove('hidden');el('logout').classList.remove('hidden');el('welcome').textContent='ښه راغلاست، '+current.name;el('roleLabel').textContent=current.role==='admin'?'مدیر':'زده‌کوونکی';el('adminNav').classList.toggle('hidden',current.role!=='admin');el('studentNav').classList.toggle('hidden',current.role!=='student');refresh();tab(current.role==='admin'?'dashboard':'myexams')}
+function logout(){clearInterval(tick);current=null;el('app').classList.add('hidden');el('logout').classList.add('hidden');el('login').classList.remove('hidden');el('loginPass').value=''}
+function tab(id,btn){document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));el('taking').classList.add('hidden');el(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));if(btn)btn.classList.add('active');if(id==='students')renderStudents();if(id==='exams')renderExams();if(id==='results')renderResults();if(id==='myexams')renderAvailable();if(id==='myresults')renderMyResults()}
+function addStudent(){let s={name:el('stName').value.trim(),klass:el('stClass').value.trim(),user:el('stUser').value.trim(),pass:el('stPass').value};if(!s.name||!s.klass||!s.user||s.pass.length<6){alert('ټول معلومات ډک کړئ؛ پاسورډ لږ تر لږه ۶ توري.');return}if(s.user==='admin'||db.students.some(x=>x.user===s.user)){alert('دا یوزرنیم مخکې کارول شوی.');return}db.students.push(s);save();['stName','stClass','stUser','stPass'].forEach(x=>el(x).value='');renderStudents();refresh()}
+function renderStudents(){el('studentsList').innerHTML=db.students.length?'<table><tr><th>نوم</th><th>ټولګی</th><th>یوزرنیم</th></tr>'+db.students.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.klass)}</td><td>${esc(s.user)}</td></tr>`).join('')+'</table>':'<p class="muted">تر اوسه زده‌کوونکی نشته.</p>'}
+function addExam(){let x={id:Date.now(),title:el('exTitle').value.trim(),subject:el('exSubject').value.trim(),klass:el('exClass').value.trim(),start:el('exStart').value,duration:+el('exDuration').value,questions:[]};if(!x.title||!x.subject||!x.klass||!x.start||x.duration<1){alert('د امتحان ټول معلومات بشپړ کړئ.');return}db.exams.push(x);save();['exTitle','exSubject','exClass','exStart'].forEach(i=>el(i).value='');renderExams();refresh()}
+function addQuestion(){let x=db.exams.find(a=>a.id==el('qExam').value),q={text:el('qText').value.trim(),opts:[1,2,3,4].map(i=>el('q'+i).value.trim()),correct:+el('qCorrect').value,points:+el('qPoints').value};if(!x||!q.text||q.opts.some(a=>!a)||q.points<1){alert('امتحان، پوښتنه او څلور ځوابونه بشپړ کړئ.');return}x.questions.push(q);save();el('qText').value='';[1,2,3,4].forEach(i=>el('q'+i).value='');renderExams();alert('پوښتنه اضافه شوه.')}
+function renderExams(){el('qExam').innerHTML=db.exams.map(x=>`<option value="${x.id}">${esc(x.title)}</option>`).join('');el('examList').innerHTML=db.exams.map(x=>`<div class="exam-q"><b>${esc(x.title)}</b> — ${esc(x.subject)} / ${esc(x.klass)}<p class="muted">پیل: ${esc(x.start.replace('T',' '))} | موده: ${x.duration} دقیقې | پوښتنې: ${x.questions.length}</p></div>`).join('')||'<p class="muted">امتحان نشته.</p>'}
+function available(x){let now=Date.now(),start=new Date(x.start).getTime(),end=start+x.duration*60000;return now>=start&&now<=end&&x.questions.length>0}
+function renderAvailable(){let xs=db.exams.filter(x=>x.klass===current.klass);el('availableExams').innerHTML=xs.map(x=>`<div class="exam-q"><b>${esc(x.title)}</b><p class="muted">${esc(x.subject)} | ${x.duration} دقیقې | ${x.questions.length} پوښتنې</p>${available(x)?`<button onclick="beginExam(${x.id})">امتحان پیلول</button>`:`<span class="pill">${Date.now()<new Date(x.start).getTime()?'تر پیل مخکې':'بند / پای ته رسېدلی'}</span>`}</div>`).join('')||'<p class="muted">ستاسو د ټولګي لپاره امتحان نشته.</p>'}
+function beginExam(id){activeExam=db.exams.find(x=>x.id===id);answers={};el('myexams').classList.add('hidden');el('taking').classList.remove('hidden');el('takingTitle').textContent=activeExam.title;el('questionsArea').innerHTML=activeExam.questions.map((q,i)=>`<div class="exam-q"><b>${i+1}. ${esc(q.text)} (${q.points} نمرې)</b>${q.opts.map((o,j)=>`<label class="choice"><input type="radio" name="q${i}" value="${j}" onchange="answers[${i}]=${j}"> ${esc(o)}</label>`).join('')}</div>`).join('');let end=new Date(activeExam.start).getTime()+activeExam.duration*60000;function update(){let left=Math.max(0,Math.floor((end-Date.now())/1000));el('timer').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');if(left<=0){clearInterval(tick);submitExam(true)}}update();tick=setInterval(update,1000)}
+function submitExam(auto=false){if(!activeExam)return;if(!auto&&!confirm('امتحان وسپارئ؟'))return;clearInterval(tick);let score=0,total=0;activeExam.questions.forEach((q,i)=>{total+=q.points;if(answers[i]===q.correct)score+=q.points});db.results.push({exam:activeExam.title,student:current.name,user:current.user,score,total,date:new Date().toLocaleString()});save();activeExam=null;el('taking').classList.add('hidden');el('myresults').classList.remove('hidden');renderMyResults();alert(auto?'وخت پای ته ورسېد؛ ځوابونه مو ثبت شول.':'امتحان ثبت شو. ستاسو نمرې: '+score+'/'+total)}
+function renderMyResults(){let a=db.results.filter(r=>r.user===current.user);el('studentResults').innerHTML=a.length?'<table><tr><th>امتحان</th><th>نمرې</th><th>نېټه</th></tr>'+a.map(r=>`<tr><td>${esc(r.exam)}</td><td>${r.score}/${r.total}</td><td>${esc(r.date)}</td></tr>`).join('')+'</table>':'<p class="muted">تر اوسه پایله نشته.</p>'}
+function renderResults(){el('allResults').innerHTML=db.results.length?'<table><tr><th>زده‌کوونکی</th><th>امتحان</th><th>نمرې</th><th>نېټه</th></tr>'+db.results.map(r=>`<tr><td>${esc(r.student)}</td><td>${esc(r.exam)}</td><td>${r.score}/${r.total}</td><td>${esc(r.date)}</td></tr>`).join('')+'</table>':'<p class="muted">پایلې نشته.</p>'}
+function refresh(){el('sCount').textContent=db.students.length;el('eCount').textContent=db.exams.length;el('rCount').textContent=db.results.length}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+init();
+</script></body></html>
