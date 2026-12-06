@@ -16,16 +16,13 @@ Deno.serve(async (req: Request) => {
   if (!authHeader?.startsWith("Bearer ")) return Response.json({ error: "لومړی حساب ته ننوځئ." }, { status: 401, headers: cors });
 
   const url = Deno.env.get("SUPABASE_URL");
-  const publishableKey = getKey("SUPABASE_ANON_KEY", "SUPABASE_PUBLISHABLE_KEYS");
   const secretKey = getKey("SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEYS") ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!url || !publishableKey || !secretKey) return Response.json({ error: "د سرور API تنظیمات نیمګړي دي." }, { status: 500, headers: cors });
+  if (!url || !secretKey) return Response.json({ error: "د سرور تنظیمات نیمګړي دي؛ SERVICE_ROLE_KEY وګورئ." }, { status: 500, headers: cors });
 
   const token = authHeader.slice(7);
-  const userClient = createClient(url, publishableKey, { auth: { persistSession: false }, global: { headers: { Authorization: "Bearer " + token } } });
-  const { data: userData, error: userError } = await userClient.auth.getUser(token);
-  if (userError || !userData.user) return Response.json({ error: "ناسمه ناسته؛ بیا ننوځئ." }, { status: 401, headers: cors });
-
-  const adminClient = createClient(url, secretKey, { auth: { persistSession: false } });
+  const adminClient = createClient(url, secretKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data: userData, error: userError } = await adminClient.auth.getUser(token);
+  if (userError || !userData.user) return Response.json({ error: "ناسمه یا ختمه شوې ناسته؛ بیا ننوځئ." }, { status: 401, headers: cors });
   const { data: roleRow, error: roleError } = await adminClient.from("user_roles").select("role").eq("user_id", userData.user.id).maybeSingle();
   if (roleError || roleRow?.role !== "admin") return Response.json({ error: "یوازې مدیر شاګرد جوړولی شي." }, { status: 403, headers: cors });
 
