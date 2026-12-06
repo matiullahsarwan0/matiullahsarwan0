@@ -1,0 +1,2 @@
+// Publishable key is safe for browser use; never add a service_role/secret key here.
+window.SARWAN_CONFIG={SUPABASE_URL:"https://mtsvrcflawjpzfxwmtaf.supabase.co",SUPABASE_ANON_KEY:"sb_publishable_U6N73kZMsCoesrBmXZ_eDA_IRhKfCd0"};
