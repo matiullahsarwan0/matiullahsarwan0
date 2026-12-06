@@ -10,6 +10,12 @@ create table if not exists public.exam_sessions (
   submitted_at timestamptz,
   unique (exam_id, student_id)
 );
+-- Add missing columns when this table was created by an earlier partial setup.
+alter table public.exam_sessions
+  add column if not exists started_at timestamptz not null default now();
+alter table public.exam_sessions
+  add column if not exists submitted_at timestamptz;
+
 alter table public.exam_sessions enable row level security;
 revoke all on public.exam_sessions from anon, authenticated;
 grant select, insert, update, delete on public.exam_sessions to service_role;
