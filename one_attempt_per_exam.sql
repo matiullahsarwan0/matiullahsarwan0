@@ -1,21 +1,45 @@
--- SARWAN ONLINE EXAM CENTER: allow only one attempt per student per exam.
+-- SARWAN ONLINE EXAM CENTER: one attempt + server-side exam timer.
 -- Run once in Supabase SQL Editor. Existing attempts are preserved.
 begin;
 
-do $$
-begin
-  if exists (
-    select 1
-    from public.attempts
-    group by student_id, exam_id
-    having count(*) > 1
-  ) then
-    raise exception 'There are existing duplicate attempts. No data was changed. Review duplicate rows in public.attempts before running this migration again.';
-  end if;
-end $$;
+create table if not exists public.exam_sessions (
+  id uuid primary key default gen_random_uuid(),
+  exam_id uuid not null references public.exams(id) on delete cascade,
+  student_id uuid not null references auth.users(id) on delete cascade,
+  started_at timestamptz not null default now(),
+  submitted_at timestamptz,
+  unique (exam_id, student_id)
+);
+alter table public.exam_sessions enable row level security;
+revoke all on public.exam_sessions from anon, authenticated;
+grant select, insert, update, delete on public.exam_sessions to service_role;
 
-create unique index if not exists attempts_one_per_student_exam
-on public.attempts (student_id, exam_id);
+-- Preserve old attempt rows and mark those student/exam pairs as already used.
+insert into public.exam_sessions(exam_id, student_id, started_at, submitted_at)
+select distinct on (exam_id, student_id) exam_id, student_id, created_at, created_at
+from public.attempts
+order by exam_id, student_id, created_at
+on conflict (exam_id, student_id) do nothing;
+
+-- Race-safe protection for legacy attempts and any direct service-side duplicate insert.
+create or replace function public.prevent_duplicate_exam_attempt()
+returns trigger language plpgsql security definer set search_path=public
+as $$
+begin
+  perform pg_advisory_xact_lock(hashtextextended(new.student_id::text || ':' || new.exam_id::text, 0));
+  if exists (
+    select 1 from public.attempts
+    where student_id = new.student_id and exam_id = new.exam_id
+  ) then
+    raise exception 'This student has already submitted this exam' using errcode = '23505';
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists attempts_prevent_duplicate on public.attempts;
+create trigger attempts_prevent_duplicate
+before insert on public.attempts
+for each row execute function public.prevent_duplicate_exam_attempt();
 
 notify pgrst, 'reload schema';
 commit;
