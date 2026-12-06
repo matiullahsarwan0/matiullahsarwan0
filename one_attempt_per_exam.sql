@@ -20,13 +20,26 @@ alter table public.exam_sessions enable row level security;
 revoke all on public.exam_sessions from anon, authenticated;
 grant select, insert, update, delete on public.exam_sessions to service_role;
 
--- Remove duplicate session rows left by any earlier partial setup.
--- Keep the earliest session; if any duplicate was submitted, preserve that submitted state.
+-- Consolidate duplicate session rows from any earlier partial setup.
+-- Keep the earliest start time and preserve a submitted marker if any duplicate had one.
+update public.exam_sessions a
+set submitted_at = (
+  select max(b.submitted_at)
+  from public.exam_sessions b
+  where b.exam_id = a.exam_id and b.student_id = a.student_id
+)
+where a.ctid = (
+  select b.ctid from public.exam_sessions b
+  where b.exam_id = a.exam_id and b.student_id = a.student_id
+  order by b.started_at, b.ctid limit 1
+);
+
 delete from public.exam_sessions a
-using public.exam_sessions b
-where a.exam_id = b.exam_id
-  and a.student_id = b.student_id
-  and a.ctid > b.ctid;
+where a.ctid <> (
+  select b.ctid from public.exam_sessions b
+  where b.exam_id = a.exam_id and b.student_id = a.student_id
+  order by b.started_at, b.ctid limit 1
+);
 
 -- Ensure ON CONFLICT has a matching unique constraint/index, including on older tables.
 create unique index if not exists exam_sessions_exam_student_unique
