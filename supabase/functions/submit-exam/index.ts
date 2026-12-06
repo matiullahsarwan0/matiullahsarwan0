@@ -26,24 +26,18 @@ Deno.serve(async (req: Request) => {
   if (!authHeader?.startsWith("Bearer ")) return json({ error: "لومړی حساب ته ننوځئ." }, 401);
 
   const url = Deno.env.get("SUPABASE_URL");
-  const publishableKey = getKey("SUPABASE_ANON_KEY", "SUPABASE_PUBLISHABLE_KEYS");
   const secretKey = getKey("SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEYS")
     ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!url || !publishableKey || !secretKey) {
-    return json({ error: "د سرور API تنظیمات نیمګړي دي؛ د Supabase Secrets تنظیمات وګورئ." }, 500);
+  if (!url || !secretKey) {
+    return json({ error: "د سرور تنظیمات نیمګړي دي؛ SERVICE_ROLE_KEY وګورئ." }, 500);
   }
 
   const token = authHeader.slice(7);
-  const userClient = createClient(url, publishableKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-    global: { headers: { Authorization: "Bearer " + token } },
-  });
-  const { data: authData, error: authError } = await userClient.auth.getUser(token);
-  if (authError || !authData.user) return json({ error: "د ننوتلو ناسته ختمه شوې؛ بیا ننوځئ." }, 401);
-
   const admin = createClient(url, secretKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+  const { data: authData, error: authError } = await admin.auth.getUser(token);
+  if (authError || !authData.user) return json({ error: "د ننوتلو ناسته ختمه شوې؛ بیا ننوځئ." }, 401);
   const { data: roleRow, error: roleError } = await admin
     .from("user_roles").select("role").eq("user_id", authData.user.id).maybeSingle();
   if (roleError || roleRow?.role !== "student") return json({ error: "یوازې زده‌کوونکی امتحان سپارلی شي." }, 403);
