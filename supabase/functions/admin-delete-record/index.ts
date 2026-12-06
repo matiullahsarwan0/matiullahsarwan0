@@ -40,7 +40,7 @@ Deno.serve(async (req: Request) => {
   const admin = createClient(url, secretKey, { auth: { persistSession: false } });
   const { data: roleRow, error: roleError } = await admin
     .from("user_roles").select("role").eq("user_id", authData.user.id).maybeSingle();
-  if (roleError || roleRow?.role !== "admin") return json({ error: "یوازې مدیر د حذف اجازه لري." }, 403);
+  if (authData.user.id !== "1a046495-cac7-4be3-accb-9b8bbf8413ed" || roleError || String(roleRow?.role ?? "").trim().toLowerCase() !== "admin") return json({ error: "یوازې اصلي مدیر د حذف اجازه لري." }, 403);
 
   let body: { type?: string; id?: string };
   try { body = await req.json(); } catch { return json({ error: "ناسم معلومات." }, 400); }
