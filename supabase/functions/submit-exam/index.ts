@@ -57,6 +57,13 @@ Deno.serve(async (req: Request) => {
     return json({ error: "د امتحان یا ځوابونو معلومات ناسم دي." }, 400);
   }
 
+  // Reject a second attempt. The unique database index below is the final race-safe protection.
+  const { data: previousAttempt, error: previousError } = await admin
+    .from("attempts").select("id").eq("exam_id", examId)
+    .eq("student_id", authData.user.id).maybeSingle();
+  if (previousError) return json({ error: "د پخواني امتحان حالت ونه لوستل شو." }, 500);
+  if (previousAttempt) return json({ error: "تاسو دا امتحان مخکې ورکړی دی؛ بیا یې نشئ ورکولی." }, 409);
+
   const { data: questions, error: qError } = await admin
     .from("questions").select("id").eq("exam_id", examId);
   if (qError) return json({ error: "د امتحان پوښتنې ونه لوستل شوې." }, 500);
@@ -87,7 +94,12 @@ Deno.serve(async (req: Request) => {
     total: questions.length,
     answers,
   });
-  if (saveError) return json({ error: "نمرې خوندي نه شوې: " + saveError.message }, 500);
+  if (saveError) {
+    if (saveError.code === "23505") {
+      return json({ error: "تاسو دا امتحان مخکې ورکړی دی؛ بیا یې نشئ ورکولی." }, 409);
+    }
+    return json({ error: "نمرې خوندي نه شوې: " + saveError.message }, 500);
+  }
 
   return json({ success: true, score, total: questions.length });
 });
