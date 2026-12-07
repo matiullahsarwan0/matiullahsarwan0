@@ -71,7 +71,7 @@ create policy "exams read authenticated" on public.exams for select to authentic
 drop policy if exists "admin manages exams" on public.exams;
 create policy "admin manages exams" on public.exams for all to authenticated using(public.is_admin()) with check(public.is_admin());
 drop policy if exists "questions read authenticated" on public.questions;
-create policy "questions read authenticated" on public.questions for select to authenticated using(true);
+-- Questions are delivered to students only by the authenticated start-exam Edge Function.
 drop policy if exists "admin manages questions" on public.questions;
 create policy "admin manages questions" on public.questions for all to authenticated using(public.is_admin()) with check(public.is_admin());
 drop policy if exists "admin manages question answers" on public.question_answers;
