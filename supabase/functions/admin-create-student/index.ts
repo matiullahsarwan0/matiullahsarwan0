@@ -26,14 +26,22 @@ Deno.serve(async (req: Request) => {
   const { data: roleRow, error: roleError } = await adminClient.from("user_roles").select("role").eq("user_id", userData.user.id).maybeSingle();
   if (roleError || roleRow?.role !== "admin") return Response.json({ error: "یوازې مدیر شاګرد جوړولی شي." }, { status: 403, headers: cors });
 
-  let body: { full_name?: string; email?: string; password?: string };
+  let body: { student_code?: string; full_name?: string; email?: string; password?: string };
   try { body = await req.json(); } catch { return Response.json({ error: "ناسم معلومات." }, { status: 400, headers: cors }); }
+  const student_code = String(body.student_code || "").trim();
   const full_name = String(body.full_name || "").trim();
   const email = String(body.email || "").trim().toLowerCase();
   const password = String(body.password || "");
-  if (!full_name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 8) return Response.json({ error: "نوم، سم ایمیل او لږ تر لږه ۸ توري پاسورډ اړین دي." }, { status: 400, headers: cors });
+  if (!student_code || !full_name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 8) return Response.json({ error: "د شاګرد ID، نوم، سم ایمیل او لږ تر لږه ۸ توري پاسورډ اړین دي." }, { status: 400, headers: cors });
+  const { data: duplicate } = await adminClient.from("profiles").select("id").eq("student_code", student_code).maybeSingle();
+  if (duplicate) return Response.json({ error: "دا د شاګرد ID مخکې کارول شوی؛ بل ID ولیکئ." }, { status: 409, headers: cors });
 
   const { data, error } = await adminClient.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { full_name } });
   if (error) return Response.json({ error: error.message }, { status: 400, headers: cors });
-  return Response.json({ success: true, user_id: data.user.id }, { headers: cors });
+  const { error: profileError } = await adminClient.from("profiles").update({ student_code }).eq("id", data.user.id);
+  if (profileError) {
+    await adminClient.auth.admin.deleteUser(data.user.id);
+    return Response.json({ error: "شاګرد جوړ نه شو؛ د ID ثبت ناکام شو: " + profileError.message }, { status: 500, headers: cors });
+  }
+  return Response.json({ success: true, user_id: data.user.id, student_code }, { headers: cors });
 });
