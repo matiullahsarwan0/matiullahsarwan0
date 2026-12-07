@@ -33,7 +33,8 @@ Deno.serve(async (req: Request) => {
   const email = String(body.email || "").trim().toLowerCase();
   const password = String(body.password || "");
   if (!student_code || !full_name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 8) return Response.json({ error: "د شاګرد ID، نوم، سم ایمیل او لږ تر لږه ۸ توري پاسورډ اړین دي." }, { status: 400, headers: cors });
-  const { data: duplicate } = await adminClient.from("profiles").select("id").eq("student_code", student_code).maybeSingle();
+  const { data: duplicate, error: duplicateError } = await adminClient.from("profiles").select("id").eq("student_code", student_code).maybeSingle();
+  if (duplicateError) return Response.json({ error: "د شاګرد ID د تکرار کتنه ناکامه شوه: " + duplicateError.message }, { status: 500, headers: cors });
   if (duplicate) return Response.json({ error: "دا د شاګرد ID مخکې کارول شوی؛ بل ID ولیکئ." }, { status: 409, headers: cors });
 
   const { data, error } = await adminClient.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { full_name } });
@@ -41,6 +42,7 @@ Deno.serve(async (req: Request) => {
   const { error: profileError } = await adminClient.from("profiles").update({ student_code }).eq("id", data.user.id);
   if (profileError) {
     await adminClient.auth.admin.deleteUser(data.user.id);
+    if (profileError.code === "23505") return Response.json({ error: "دا د شاګرد ID مخکې کارول شوی؛ بل ID ولیکئ." }, { status: 409, headers: cors });
     return Response.json({ error: "شاګرد جوړ نه شو؛ د ID ثبت ناکام شو: " + profileError.message }, { status: 500, headers: cors });
   }
   return Response.json({ success: true, user_id: data.user.id, student_code }, { headers: cors });
