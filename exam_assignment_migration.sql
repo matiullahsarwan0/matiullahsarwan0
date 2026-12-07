@@ -35,6 +35,12 @@ create policy "students read assigned exams" on public.exams
     )
   );
 
+-- Students must not be able to read their own marks; only admins can view attempts.
+drop policy if exists "attempts read own or admin" on public.attempts;
+drop policy if exists "admin reads attempts only" on public.attempts;
+create policy "admin reads attempts only" on public.attempts
+  for select to authenticated using (public.is_admin());
+
 drop policy if exists "admin update all profiles" on public.profiles;
 create policy "admin update all profiles" on public.profiles
   for update to authenticated using (public.is_admin()) with check (public.is_admin());
