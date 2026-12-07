@@ -74,11 +74,11 @@ alter table public.question_answers enable row level security;
 alter table public.attempts enable row level security;
 
 drop policy if exists "profile read own or admin" on public.profiles;
-create policy "profile read own or admin" on public.profiles for select to authenticated using(id=auth.uid() or (select private.is_admin()));
+create policy "profile read own or admin" on public.profiles for select to authenticated using(id=(select auth.uid()) or (select private.is_admin()));
 drop policy if exists "profile update own" on public.profiles;
-create policy "profile update own" on public.profiles for update to authenticated using(id=auth.uid()) with check(id=auth.uid());
+create policy "profile update own" on public.profiles for update to authenticated using(id=(select auth.uid())) with check(id=(select auth.uid()));
 drop policy if exists "role read own or admin" on public.user_roles;
-create policy "role read own or admin" on public.user_roles for select to authenticated using(user_id=auth.uid() or (select private.is_admin()));
+create policy "role read own or admin" on public.user_roles for select to authenticated using(user_id=(select auth.uid()) or (select private.is_admin()));
 drop policy if exists "exams read authenticated" on public.exams;
 create policy "exams read authenticated" on public.exams for select to authenticated using((select private.is_admin()));
 drop policy if exists "admin manages exams" on public.exams;
