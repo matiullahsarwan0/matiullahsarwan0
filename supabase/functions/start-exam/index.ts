@@ -50,18 +50,27 @@ Deno.serve(async (req: Request) => {
   if (!questions?.length) return json({ error: "په دې امتحان کې پوښتنې نشته." }, 404);
 
   const { data: previous, error: previousError } = await admin.from("exam_sessions")
-    .select("id,started_at,submitted_at").eq("exam_id", examId).eq("student_id", authData.user.id).maybeSingle();
+    .select("id,started_at,submitted_at,livekit_room").eq("exam_id", examId).eq("student_id", authData.user.id).maybeSingle();
   if (previousError) return json({ error: "د امتحان پخوانی حالت ونه لوستل شو: " + previousError.message }, 500);
   if (previous?.submitted_at) return json({ error: "تاسو دا امتحان مخکې سپارلی دی؛ بیا یې نشئ پیلولی." }, 409);
   const startedAt = previous?.started_at ?? new Date().toISOString();
+  const sessionId = previous?.id ?? crypto.randomUUID();
+  const roomName = previous?.livekit_room || ("sarwan-" + sessionId);
   if (!previous) {
-    const { error: insertError } = await admin.from("exam_sessions").insert({ exam_id: examId, student_id: authData.user.id, started_at: startedAt });
+    const { error: insertError } = await admin.from("exam_sessions").insert({
+      id: sessionId, exam_id: examId, student_id: authData.user.id,
+      started_at: startedAt, livekit_room: roomName, status: "active"
+    });
     if (insertError) {
       if (insertError.code === "23505") return json({ error: "د امتحان ناسته مخکې ثبت شوې؛ پاڼه تازه کړئ او بیا هڅه وکړئ." }, 409);
       return json({ error: "د امتحان پیل ثبت نه شو: " + insertError.message }, 500);
     }
+  } else if (!previous.livekit_room) {
+    const { error: roomUpdateError } = await admin.from("exam_sessions")
+      .update({ livekit_room: roomName, status: "active" }).eq("id", sessionId);
+    if (roomUpdateError) return json({ error: "د ژوندۍ کمرې خونه جوړه نه شوه: " + roomUpdateError.message }, 500);
   }
   const remainingMs = new Date(startedAt).getTime() + (Number(exam.duration_minutes) || 30) * 60000 - Date.now();
   if (remainingMs <= 0) return json({ error: "د امتحان وخت پای ته رسېدلی دی." }, 409);
-  return json({ success: true, started_at: startedAt, duration_minutes: exam.duration_minutes || 30, questions, resumed: !!previous });
+  return json({ success: true, started_at: startedAt, duration_minutes: exam.duration_minutes || 30, questions, resumed: !!previous, room_name: roomName });
 });
