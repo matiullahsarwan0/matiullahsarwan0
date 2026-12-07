@@ -9,10 +9,10 @@ create table if not exists public.exam_assignments (
 alter table public.exam_assignments enable row level security;
 drop policy if exists "students read own exam assignments" on public.exam_assignments;
 create policy "students read own exam assignments" on public.exam_assignments
-  for select to authenticated using (student_id = auth.uid() or public.is_admin());
+  for select to authenticated using (student_id = (select auth.uid()) or (select private.is_admin()));
 drop policy if exists "admins manage exam assignments" on public.exam_assignments;
 create policy "admins manage exam assignments" on public.exam_assignments
-  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+  for all to authenticated using ((select private.is_admin())) with check ((select private.is_admin()));
 grant select, insert, update, delete on public.exam_assignments to authenticated;
 grant select, insert, update, delete on public.exam_assignments to service_role;
 
@@ -28,10 +28,10 @@ drop policy if exists "students read assigned exams" on public.exams;
 create policy "students read assigned exams" on public.exams
   for select to authenticated
   using (
-    public.is_admin()
+    (select private.is_admin())
     or exists (
       select 1 from public.exam_assignments a
-      where a.exam_id = exams.id and a.student_id = auth.uid()
+      where a.exam_id = exams.id and a.student_id = (select auth.uid())
     )
   );
 
@@ -39,11 +39,11 @@ create policy "students read assigned exams" on public.exams
 drop policy if exists "attempts read own or admin" on public.attempts;
 drop policy if exists "admin reads attempts only" on public.attempts;
 create policy "admin reads attempts only" on public.attempts
-  for select to authenticated using (public.is_admin());
+  for select to authenticated using ((select private.is_admin()));
 
 drop policy if exists "admin update all profiles" on public.profiles;
 create policy "admin update all profiles" on public.profiles
-  for update to authenticated using (public.is_admin()) with check (public.is_admin());
+  for update to authenticated using ((select private.is_admin())) with check ((select private.is_admin()));
 
 notify pgrst, 'reload schema';
 commit;
