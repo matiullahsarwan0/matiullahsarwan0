@@ -116,5 +116,5 @@ Deno.serve(async (req: Request) => {
     .eq("exam_id", examId).eq("student_id", authData.user.id);
   if (sessionUpdateError) return json({ error: "نمرې ثبت شوې، خو د امتحان حالت تازه نه شو؛ له مدیر سره اړیکه ونیسئ." }, 500);
 
-  return json({ success: true, score, total: questions.length });
+  return json({ success: true });
 });
