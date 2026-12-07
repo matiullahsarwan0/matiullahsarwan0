@@ -23,20 +23,16 @@ Deno.serve(async (req: Request) => {
 
   const authHeader = req.headers.get("Authorization");
   if (!authHeader?.startsWith("Bearer ")) return json({ error: "لومړی حساب ته ننوځئ." }, 401);
-
   const url = Deno.env.get("SUPABASE_URL");
   const secretKey = getKey("SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEYS") ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !secretKey) return json({ error: "د سرور تنظیمات نیمګړي دي؛ SERVICE_ROLE_KEY وګورئ." }, 500);
 
-  const token = authHeader.slice(7);
   const admin = createClient(url, secretKey, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { data: authData, error: authError } = await admin.auth.getUser(token);
+  const { data: authData, error: authError } = await admin.auth.getUser(authHeader.slice(7));
   if (authError || !authData.user) return json({ error: "د ننوتلو ناسته ختمه شوې؛ بیا ننوځئ." }, 401);
 
-  // Role is checked using the server-only service client after validating the user's access token.
   const { data: roleRow, error: roleError } = await admin
     .from("user_roles").select("role").eq("user_id", authData.user.id).maybeSingle();
-
   if (roleError) return json({ error: "د شاګرد د حساب رول ونه لوستل شو: " + roleError.message }, 500);
   if (String(roleRow?.role ?? "").trim().toLowerCase() !== "student") {
     return json({ error: "یوازې شاګرد امتحان پیلولی شي." }, 403);
@@ -51,24 +47,42 @@ Deno.serve(async (req: Request) => {
 
   const { data: exam, error: examError } = await admin
     .from("exams").select("id,duration_minutes,scheduled_at").eq("id", examId).maybeSingle();
-  if (examError) return json({ error: "د امتحان معلومات ونه لوستل شول." }, 500);
+  if (examError) return json({ error: "د امتحان معلومات ونه لوستل شول: " + examError.message }, 500);
   if (!exam) return json({ error: "امتحان ونه موندل شو." }, 404);
-  if (exam.scheduled_at && Date.now() < new Date(exam.scheduled_at).getTime()) return json({ error: "د امتحان ټاکلی وخت لا نه دی رسېدلی." }, 403);
-
-  const { data: previous, error: previousError } = await admin
-    .from("exam_sessions").select("id").eq("exam_id", examId)
-    .eq("student_id", authData.user.id).maybeSingle();
-  if (previousError) return json({ error: "د امتحان پخوانی حالت ونه لوستل شو." }, 500);
-  if (previous) return json({ error: "تاسو دا امتحان مخکې پیل کړی یا ورکړی دی؛ بیا یې نشئ پیلولی." }, 409);
-
-  const startedAt = new Date().toISOString();
-  const { error: insertError } = await admin.from("exam_sessions").insert({
-    exam_id: examId, student_id: authData.user.id, started_at: startedAt,
-  });
-  if (insertError) {
-    if (insertError.code === "23505") return json({ error: "تاسو دا امتحان مخکې پیل کړی یا ورکړی دی؛ بیا یې نشئ پیلولی." }, 409);
-    return json({ error: "د امتحان پیل ثبت نه شو: " + insertError.message }, 500);
+  if (exam.scheduled_at && Date.now() < new Date(exam.scheduled_at).getTime()) {
+    return json({ error: "د امتحان ټاکلی وخت لا نه دی رسېدلی." }, 403);
   }
 
-  return json({ success: true, started_at: startedAt, duration_minutes: exam.duration_minutes || 30 });
+  // The service role reads questions; students cannot query the questions table directly.
+  const { data: questions, error: questionsError } = await admin
+    .from("questions").select("id,question_text,options").eq("exam_id", examId);
+  if (questionsError) return json({ error: "د امتحان پوښتنې ونه لوستل شوې: " + questionsError.message }, 500);
+  if (!questions?.length) return json({ error: "په دې امتحان کې پوښتنې نشته." }, 404);
+
+  const { data: previous, error: previousError } = await admin
+    .from("exam_sessions").select("id,started_at,submitted_at")
+    .eq("exam_id", examId).eq("student_id", authData.user.id).maybeSingle();
+  if (previousError) return json({ error: "د امتحان پخوانی حالت ونه لوستل شو: " + previousError.message }, 500);
+  if (previous?.submitted_at) return json({ error: "تاسو دا امتحان مخکې سپارلی دی؛ بیا یې نشئ پیلولی." }, 409);
+
+  let startedAt = previous?.started_at ?? new Date().toISOString();
+  if (!previous) {
+    const { error: insertError } = await admin.from("exam_sessions").insert({
+      exam_id: examId, student_id: authData.user.id, started_at: startedAt,
+    });
+    if (insertError) {
+      if (insertError.code === "23505") return json({ error: "د امتحان ناسته مخکې ثبت شوې؛ پاڼه تازه کړئ او بیا هڅه وکړئ." }, 409);
+      return json({ error: "د امتحان پیل ثبت نه شو: " + insertError.message }, 500);
+    }
+  }
+
+  const remainingMs = new Date(startedAt).getTime() + (Number(exam.duration_minutes) || 30) * 60000 - Date.now();
+  if (remainingMs <= 0) return json({ error: "د امتحان وخت پای ته رسېدلی دی." }, 409);
+  return json({
+    success: true,
+    started_at: startedAt,
+    duration_minutes: exam.duration_minutes || 30,
+    questions,
+    resumed: !!previous,
+  });
 });
