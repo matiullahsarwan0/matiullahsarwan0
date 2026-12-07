@@ -12,7 +12,7 @@ alter table public.question_answers enable row level security;
 drop policy if exists "admin manages question answers" on public.question_answers;
 create policy "admin manages question answers"
 on public.question_answers for all to authenticated
-using (public.is_admin()) with check (public.is_admin());
+using ((select private.is_admin())) with check ((select private.is_admin()));
 
 grant select, insert, update, delete on public.question_answers to authenticated;
 
