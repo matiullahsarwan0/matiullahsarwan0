@@ -75,7 +75,7 @@ Deno.serve(async (req: Request) => {
   }
 
   const { data: questions, error: qError } = await admin
-    .from("questions").select("id").eq("exam_id", examId);
+    .from("questions").select("id,marks").eq("exam_id", examId);
   if (qError) return json({ error: "د امتحان پوښتنې ونه لوستل شوې." }, 500);
   if (!questions?.length) return json({ error: "په دې امتحان کې پوښتنې نشته." }, 404);
 
@@ -91,17 +91,19 @@ Deno.serve(async (req: Request) => {
     return json({ error: "د ځوابونو د سمون معلومات نیمګړي دي؛ له مدیر سره اړیکه ونیسئ." }, 500);
   }
 
+  const marksByQuestion = new Map(questions.map(q => [q.id, Number(q.marks) || 1]));
+  const total = questions.reduce((sum, q) => sum + (Number(q.marks) || 1), 0);
   let score = 0;
   for (const key of keys) {
     const submitted = answers[key.question_id];
-    if (Number.isInteger(submitted) && submitted === key.correct_index) score++;
+    if (Number.isInteger(submitted) && submitted === key.correct_index) score += marksByQuestion.get(key.question_id) || 1;
   }
 
   const { error: saveError } = await admin.from("attempts").insert({
     exam_id: examId,
     student_id: authData.user.id,
     score,
-    total: questions.length,
+    total,
     answers,
   });
   if (saveError) {
