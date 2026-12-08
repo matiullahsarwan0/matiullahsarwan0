@@ -1,6 +1,77 @@
 <!doctype html>
 <html lang="ps" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SARWAN ONLINE EXAM CENTER</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script><style>
-:root{--b:#2563eb;--g:#16a34a;--p:#9333ea;--y:#f59e0b;--r:#e11d48}*{box-sizing:border-box}body{margin:0;background:#f3f5fb;color:#172033;font-family:Arial,sans-serif}header{padding:22px 5%;background:linear-gradient(120deg,#172554,var(--b),var(--p));color:white;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}h1{font-size:22px;margin:0}main{max-width:1100px;margin:26px auto;padding:0 16px}.hero,.card{background:white;padding:22px;border-radius:18px;box-shadow:0 8px 26px #10182812;margin-bottom:16px}.hero h2{color:var(--b)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:15px}.tile{border-top:4px solid var(--b)}.tile:nth-child(2){border-color:var(--g)}.tile:nth-child(3){border-color:var(--p)}.tile:nth-child(4){border-color:var(--y)}input,select,textarea,button{font:inherit}input,select,textarea{width:100%;padding:11px;border:1px solid #d0d5dd;border-radius:10px;margin:6px 0 12px}label{display:block;font-size:14px}button{background:var(--b);color:white;border:0;padding:11px 16px;border-radius:10px;cursor:pointer;font-weight:bold;margin:4px}button.green{background:var(--g)}button.purple{background:var(--p)}button.red{background:var(--r)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.hidden{display:none!important}.notice{background:#fff7e6;padding:12px;border-radius:10px;color:#854d0e}.item{padding:12px;border:1px solid #e5e7eb;border-radius:12px;margin:9px 0}.muted{color:#667085;font-size:13px}video{max-width:280px;width:100%;background:#111;border-radius:12px}.tabs{margin:12px 0}.tabs button{background:#e7eaf2;color:#344054}.tabs button.active{background:var(--p);color:white}.camera-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.camera-card{border:1px solid #d0d5dd;border-radius:12px;padding:10px;background:#fff;min-width:0}.camera-card video{display:block;width:100%;max-width:none;aspect-ratio:16/9;object-fit:cover;background:#111;border-radius:8px}.camera-status{font-size:13px;color:#667085;margin-top:6px}.camera-live{color:#15803d;font-weight:bold}footer{text-align:center;color:#98a2b3;padding:24px}.public-verify{background:linear-gradient(120deg,#fff,#f0f6ff);border:2px solid #d4a72c;border-radius:18px;padding:22px;margin:16px 0 20px;box-shadow:0 8px 26px #10182812}.public-verify h2{margin:0 0 8px;color:#173b70}.public-verify p{color:#475467;line-height:1.8}.public-verify form{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.public-verify input{flex:1;min-width:220px;direction:ltr;text-align:center;margin:0}.public-verify button{background:#15803d;margin:0}body.en{direction:ltr;font-family:Arial,sans-serif}:root{--b:#2457a7;--g:#16834a;--p:#526b9b;--y:#d5a52e;--r:#c24141;--ink:#172033;--line:#e7ebf0}body{background:#fff;color:var(--ink)}header{background:#fff;color:#17365f;border-bottom:1px solid var(--line);box-shadow:0 3px 16px #102b5010}header small{color:#64748b}main{margin-top:22px}.hero,.card{background:#fff;border:1px solid #edf0f4;box-shadow:0 5px 22px #152b4509;border-radius:16px}.hero h2{color:#234b7e}.public-verify{background:#fff;border:1px solid #e4e9ef;box-shadow:0 5px 22px #152b4509}.public-verify h2{color:#234b7e}.public-verify p{color:#596579}input,select,textarea{background:#fff;border:1px solid #d9e0e8;transition:border-color .18s,box-shadow .18s}input:focus,select:focus,textarea:focus{outline:none;border-color:#7397c7;box-shadow:0 0 0 3px #2457a71a}button,.toolbar button{transition:background-color .18s,box-shadow .18s,transform .18s}button:hover{filter:brightness(.97);box-shadow:0 4px 12px #102b5018;transform:translateY(-1px)}button:active{transform:translateY(0)}button:focus-visible,a:focus-visible{outline:3px solid #9bb8df;outline-offset:2px}.tabs button{background:#f3f5f8;color:#344054}.tabs button.active{background:#2457a7;color:#fff}.item,.camera-card{background:#fff;border-color:#e7ebf0}footer{color:#8a94a3}</style><script src="https://cdn.jsdelivr.net/npm/livekit-client@2.26.2/dist/livekit-client.umd.min.js"></script></head>
+:root{--b:#2563eb;--g:#16a34a;--p:#9333ea;--y:#f59e0b;--r:#e11d48}*{box-sizing:border-box}body{margin:0;background:#f3f5fb;color:#172033;font-family:Arial,sans-serif}header{padding:22px 5%;background:linear-gradient(120deg,#172554,var(--b),var(--p));color:white;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}h1{font-size:22px;margin:0}main{max-width:1100px;margin:26px auto;padding:0 16px}.hero,.card{background:white;padding:22px;border-radius:18px;box-shadow:0 8px 26px #10182812;margin-bottom:16px}.hero h2{color:var(--b)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:15px}.tile{border-top:4px solid var(--b)}.tile:nth-child(2){border-color:var(--g)}.tile:nth-child(3){border-color:var(--p)}.tile:nth-child(4){border-color:var(--y)}input,select,textarea,button{font:inherit}input,select,textarea{width:100%;padding:11px;border:1px solid #d0d5dd;border-radius:10px;margin:6px 0 12px}label{display:block;font-size:14px}button{background:var(--b);color:white;border:0;padding:11px 16px;border-radius:10px;cursor:pointer;font-weight:bold;margin:4px}button.green{background:var(--g)}button.purple{background:var(--p)}button.red{background:var(--r)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.hidden{display:none!important}.notice{background:#fff7e6;padding:12px;border-radius:10px;color:#854d0e}.item{padding:12px;border:1px solid #e5e7eb;border-radius:12px;margin:9px 0}.muted{color:#667085;font-size:13px}video{max-width:280px;width:100%;background:#111;border-radius:12px}.tabs{margin:12px 0}.tabs button{background:#e7eaf2;color:#344054}.tabs button.active{background:var(--p);color:white}.camera-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.camera-card{border:1px solid #d0d5dd;border-radius:12px;padding:10px;background:#fff;min-width:0}.camera-card video{display:block;width:100%;max-width:none;aspect-ratio:16/9;object-fit:cover;background:#111;border-radius:8px}.camera-status{font-size:13px;color:#667085;margin-top:6px}.camera-live{color:#15803d;font-weight:bold}footer{text-align:center;color:#98a2b3;padding:24px}.public-verify{background:linear-gradient(120deg,#fff,#f0f6ff);border:2px solid #d4a72c;border-radius:18px;padding:22px;margin:16px 0 20px;box-shadow:0 8px 26px #10182812}.public-verify h2{margin:0 0 8px;color:#173b70}.public-verify p{color:#475467;line-height:1.8}.public-verify form{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.public-verify input{flex:1;min-width:220px;direction:ltr;text-align:center;margin:0}.public-verify button{background:#15803d;margin:0}body.en{direction:ltr;font-family:Arial,sans-serif}:root{--b:#2457a7;--g:#16834a;--p:#526b9b;--y:#d5a52e;--r:#c24141;--ink:#172033;--line:#e7ebf0}body{background:#fff;color:var(--ink)}header{background:#fff;color:#17365f;border-bottom:1px solid var(--line);box-shadow:0 3px 16px #102b5010}header small{color:#64748b}main{margin-top:22px}.hero,.card{background:#fff;border:1px solid #edf0f4;box-shadow:0 5px 22px #152b4509;border-radius:16px}.hero h2{color:#234b7e}.public-verify{background:#fff;border:1px solid #e4e9ef;box-shadow:0 5px 22px #152b4509}.public-verify h2{color:#234b7e}.public-verify p{color:#596579}input,select,textarea{background:#fff;border:1px solid #d9e0e8;transition:border-color .18s,box-shadow .18s}input:focus,select:focus,textarea:focus{outline:none;border-color:#7397c7;box-shadow:0 0 0 3px #2457a71a}button,.toolbar button{transition:background-color .18s,box-shadow .18s,transform .18s}button:hover{filter:brightness(.97);box-shadow:0 4px 12px #102b5018;transform:translateY(-1px)}button:active{transform:translateY(0)}button:focus-visible,a:focus-visible{outline:3px solid #9bb8df;outline-offset:2px}.tabs button{background:#f3f5f8;color:#344054}.tabs button.active{background:#2457a7;color:#fff}.item,.camera-card{background:#fff;border-color:#e7ebf0}footer{color:#8a94a3}
+/* Responsive desktop, laptop, tablet and mobile layout */
+html{scroll-behavior:smooth}
+body{min-height:100vh;overflow-x:hidden}
+header{gap:16px;padding:18px clamp(18px,4vw,56px)}
+header>div{min-width:240px;flex:1}
+header h1{font-size:clamp(20px,2vw,27px);letter-spacing:.15px}
+header select{min-width:125px}
+main{width:min(100% - 36px,1320px);max-width:1320px;margin:28px auto;padding:0}
+.hero,.card,.public-verify{padding:clamp(20px,2vw,30px);margin-bottom:20px}
+.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px}
+#stats{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+#stats .card{min-height:108px;display:flex;flex-direction:column;justify-content:center}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;padding:6px 0}
+.tabs button{margin:0;min-height:42px}
+.row{gap:10px}
+.row h2,.row h3{margin:8px 0}
+input,select,textarea{min-height:44px;padding:12px 13px;border-radius:10px}
+textarea{min-height:110px;resize:vertical;line-height:1.6}
+button{min-height:42px;padding:10px 18px;border-radius:10px;white-space:normal}
+.item{overflow-wrap:anywhere}
+#questions{display:grid;gap:14px}
+#questions .item{padding:clamp(14px,2vw,22px)}
+#pane-create .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#pane-create .item{max-width:100%}
+#pane-create label{margin-top:7px}
+#examStudentList,#studentList,#results,#examList,#bulkPreview{min-width:0;overflow-wrap:anywhere}
+.camera-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.camera-card{min-width:0}
+.public-verify form{align-items:stretch}
+.public-verify input{min-width:min(260px,100%);min-height:48px}
+.public-verify button{min-height:48px}
+pre{max-width:100%;overflow:auto}
+table{width:100%;border-collapse:collapse}
+@media(min-width:1500px){
+ main{width:min(100% - 64px,1440px);max-width:1440px}
+ .grid{gap:22px}
+ .card,.hero,.public-verify{padding:30px}
+}
+@media(max-width:900px){
+ main{width:calc(100% - 28px);margin:20px auto}
+ header{padding:16px 22px}
+ #stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:640px){
+ header{padding:14px 16px;gap:12px}
+ header>div{flex-basis:100%}
+ header h1{font-size:19px}
+ header select{width:100%!important;max-width:100%}
+ main{width:calc(100% - 22px);margin:14px auto}
+ .hero,.card,.public-verify{padding:16px;border-radius:14px;margin-bottom:14px}
+ .grid,#stats{grid-template-columns:1fr;gap:12px}
+ #pane-create .grid{grid-template-columns:1fr}
+ .tabs{gap:6px}
+ .tabs button{flex:1 1 calc(50% - 6px);min-width:0;font-size:14px;padding:10px 8px}
+ .row{align-items:stretch}
+ .row>*{max-width:100%}
+ .row button{flex:0 0 auto}
+ .public-verify form{display:grid;grid-template-columns:1fr}
+ .public-verify input{min-width:0;width:100%}
+ .public-verify button{width:100%}
+ button{max-width:100%}
+ #login{width:100%}
+ input,select,textarea{font-size:16px}
+ .camera-grid{grid-template-columns:1fr}
+ footer{padding:18px 12px}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{transition:none!important;animation:none!important}
+}
+</style><script src="https://cdn.jsdelivr.net/npm/livekit-client@2.26.2/dist/livekit-client.umd.min.js"></script></head>
 <body><header><div><h1>SARWAN ONLINE EXAM CENTER</h1><small>Secure • Smart • Online Examination</small></div><a href="verify.html" style="color:white;font-weight:bold;text-decoration:none;border:1px solid #ffffff88;padding:9px 12px;border-radius:10px">د سرتیفیکټ تصدیق</a><select id="lang" style="width:auto"><option value="ps">پښتو</option><option value="fa">دری</option><option value="en">English</option></select></header><main>
 <section class="hero"><h2 id="welcome">ښه راغلاست!</h2><p id="intro">د آنلاین امتحانونو او زده‌کوونکو د مدیریت مرکز</p><div class="notice" id="configNotice">د ډیټابیس د فعالولو لپاره config.js او schema.sql تنظیم کړئ.</div></section>
 <section class="public-verify" aria-labelledby="publicVerifyTitle"><h2 id="publicVerifyTitle">د سرتیفیکټ آنلاین تصدیق</h2><p>هر څوک کولای شي د سرتیفیکټ د ثبت شمېره دلته ولیکي او د شاګرد نوم، د پلار نوم او د کورس معلومات په رسمي ډول تصدیق کړي. د اکاډمۍ حساب ته ننوتل اړین نه دي.</p><form id="publicVerifyForm"><input id="publicVerifyNumber" type="text" maxlength="40" autocomplete="off" placeholder="Online Registration No. — SEA-2026-..." aria-label="د سرتیفیکټ د ثبت شمېره"><button type="submit">سرتیفیکټ تصدیق کړه</button></form></section><section id="auth" class="grid"><div class="card"><h3 id="loginTitle">ننوتل</h3><label>Email</label><input id="email" type="email" autocomplete="off" autocapitalize="none" spellcheck="false" readonly onfocus="this.removeAttribute('readonly')"><label id="passLabel">پاسورډ</label><input id="password" type="password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')"><button id="login">ننوتل</button><p id="authMsg" class="muted"></p></div><div class="card"><h3>د شاګردانو حسابونه</h3><p class="muted">حسابونه یوازې مدیر له ډشبورډ څخه جوړوي.</p></div></section>
