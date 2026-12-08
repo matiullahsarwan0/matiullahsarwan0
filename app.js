@@ -323,6 +323,50 @@ async function connectAdminCamera(s){
   finally{liveConnecting.delete(s.id);}
 }
 $("refreshLive").onclick=loadLiveSessions;
-async function results(){if(role!=="admin"){$("results").innerHTML="";return;}const {data,error}=await db.from("attempts").select("score,total,created_at,student_id,exam_id,exams(title)").order("created_at",{ascending:false});if(error)return say(error.message);const {data:profiles,error:profileError}=await db.from("profiles").select("id,full_name");if(profileError)return say("د شاګردانو نومونه ونه لوستل شول: "+profileError.message);const names=new Map((profiles||[]).map(p=>[p.id,p.full_name||"بې نومه شاګرد"]));const rows=data||[];$("resultCount").textContent=rows.length;$("results").innerHTML="";const grouped=new Map();rows.forEach(x=>{if(!grouped.has(x.exam_id))grouped.set(x.exam_id,[]);grouped.get(x.exam_id).push(x)});exams.forEach(ex=>{const items=grouped.get(ex.id)||[];const section=document.createElement("div");section.className="item";const heading=document.createElement("b");heading.textContent=ex.title+" — "+items.length+" پایلې";section.append(heading);const exportBtn=document.createElement("button");exportBtn.className="green";exportBtn.textContent="Excel فایل ښکته کول";exportBtn.onclick=()=>{if(!window.XLSX)return say("د Excel کتابتون پورته نه شو؛ انټرنېټ وګورئ.");const sheetRows=items.map((x,i)=>({"شمېره":i+1,"د شاګرد نوم":names.get(x.student_id)||"نامعلوم شاګرد","امتحان":ex.title,"نمرې":x.score,"ټولې نمرې":x.total,"سلنه":x.total?Math.round(Number(x.score)/Number(x.total)*10000)/100:0,"د سپارلو وخت":x.created_at?new Date(x.created_at).toLocaleString():""}));const ws=XLSX.utils.json_to_sheet(sheetRows.length?sheetRows:[{"شمېره":"","د شاګرد نوم":"","امتحان":ex.title,"نمرې":"","ټولې نمرې":"","سلنه":"","د سپارلو وخت":""}]);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"پایلې");const safe=ex.title.replace(/[\\/:*?"<>|]/g,"-").trim().slice(0,80)||"Exam";XLSX.writeFile(wb,safe+".xlsx");};section.append(exportBtn);items.forEach(x=>{const line=document.createElement("div");line.className="muted";line.textContent=(names.get(x.student_id)||"نامعلوم شاګرد")+" — "+x.score+"/"+x.total;section.append(line)});$("results").append(section)});}
+async function results(){
+ if(role!=="admin"){$("results").innerHTML="";return;}
+ const {data,error}=await db.from("attempts").select("id,score,total,created_at,student_id,exam_id,exams(title)").order("created_at",{ascending:false});
+ if(error)return say(error.message);
+ const {data:profiles,error:profileError}=await db.from("profiles").select("id,full_name,father_name");
+ if(profileError)return say("د شاګردانو نومونه ونه لوستل شول: "+profileError.message);
+ const names=new Map((profiles||[]).map(p=>[p.id,p]));
+ const {data:issued,error:certError}=await db.from("certificates").select("attempt_id,registration_no,revoked");
+ if(certError)return say("د سرتیفیکټونو لېست ونه لوستل شو: "+certError.message);
+ const certByAttempt=new Map((issued||[]).map(x=>[x.attempt_id,x]));
+ const rows=data||[];$("resultCount").textContent=rows.length;$("results").innerHTML="";
+ const grouped=new Map();rows.forEach(x=>{if(!grouped.has(x.exam_id))grouped.set(x.exam_id,[]);grouped.get(x.exam_id).push(x)});
+ exams.forEach(ex=>{
+  const items=grouped.get(ex.id)||[];const section=document.createElement("div");section.className="item";
+  const heading=document.createElement("b");heading.textContent=ex.title+" — "+items.length+" پایلې";section.append(heading);
+  const exportBtn=document.createElement("button");exportBtn.className="green";exportBtn.textContent="Excel فایل ښکته کول";
+  exportBtn.onclick=()=>{if(!window.XLSX)return say("د Excel کتابتون پورته نه شو؛ انټرنېټ وګورئ.");const sheetRows=items.map((x,i)=>({"شمېره":i+1,"د شاګرد نوم":names.get(x.student_id)?.full_name||"نامعلوم شاګرد","د پلار نوم":names.get(x.student_id)?.father_name||"","امتحان":ex.title,"نمرې":x.score,"ټولې نمرې":x.total,"سلنه":x.total?Math.round(Number(x.score)/Number(x.total)*10000)/100:0,"د سپارلو وخت":x.created_at?new Date(x.created_at).toLocaleString():""}));const ws=XLSX.utils.json_to_sheet(sheetRows.length?sheetRows:[{"شمېره":"","د شاګرد نوم":"","د پلار نوم":"","امتحان":ex.title,"نمرې":"","ټولې نمرې":"","سلنه":"","د سپارلو وخت":""}]);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"پایلې");const safe=ex.title.replace(/[\\/:*?"<>|]/g,"-").trim().slice(0,80)||"Exam";XLSX.writeFile(wb,safe+".xlsx");};
+  section.append(exportBtn);
+  items.forEach(x=>{
+   const profile=names.get(x.student_id)||{};const pct=x.total?Number(x.score)/Number(x.total)*100:0;
+   const row=document.createElement("div");row.className="item";
+   const line=document.createElement("div");line.className="muted";line.textContent=(profile.full_name||"نامعلوم شاګرد")+" — "+(profile.father_name||"—")+" — "+x.score+"/"+x.total+" ("+pct.toFixed(2)+"%)";row.append(line);
+   if(pct>75){
+    const existing=certByAttempt.get(x.id);
+    if(existing&&!existing.revoked){const link=document.createElement("a");link.href="certificate.html?number="+encodeURIComponent(existing.registration_no);link.textContent="سرتیفیکټ وګورئ / چاپ کړئ";link.style.cssText="display:inline-block;margin:8px 6px;padding:10px 14px;border-radius:9px;background:#12365e;color:white;text-decoration:none;font-weight:bold";row.append(link);}
+    else{
+     const issue=document.createElement("button");issue.className="green";issue.textContent="سرتیفیکټ صادرول";issue.onclick=async()=>{
+      if(role!=="admin"||!user)return say("یوازې مدیر سرتیفیکټ صادرولی شي.");
+      if(!profile.full_name||!profile.father_name)return say("د شاګرد نوم یا د پلار نوم په پروفایل کې نشته؛ لومړی یې بشپړ کړئ.");
+      issue.disabled=true;issue.textContent="ثبتېږي...";
+      const registration_no="SEA-"+new Date().getFullYear()+"-"+crypto.randomUUID().replace(/-/g,"").slice(0,14).toUpperCase();
+      const payload={registration_no,student_id:x.student_id,exam_id:x.exam_id,attempt_id:x.id,student_name:profile.full_name,father_name:profile.father_name,course_name:ex.title,score:x.score,total:x.total,percentage:Number(pct.toFixed(2)),revoked:false};
+      const {data:created,error:createError}=await db.from("certificates").insert(payload).select("registration_no").single();
+      if(createError){issue.disabled=false;issue.textContent="سرتیفیکټ صادرول";return say("سرتیفیکټ ثبت نه شو: "+createError.message);}
+      say("سرتیفیکټ په بریالیتوب صادر شو. د ثبت شمېره: "+created.registration_no);
+      await results();
+     };
+     row.append(issue);
+    }
+   }else{const note=document.createElement("span");note.className="muted";note.textContent=" — د سرتیفیکټ لپاره لږ تر لږه ۷۵٪ نه، له ۷۵٪ څخه پورته نمرې اړینې دي.";row.append(note);}
+   section.append(row);
+  });
+  $("results").append(section);
+ });
+}
 init();
 })();
