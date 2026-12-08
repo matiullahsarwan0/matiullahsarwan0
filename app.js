@@ -1,4 +1,4 @@
-(()=>{const $=id=>document.getElementById(id),cfg=window.SARWAN_CONFIG||{};let db,user,role="student",exams=[],studentsCache=[],editingExamId=null,current=null,answers={},stream=null,interval=null,left=0,lang="ps",submitting=false,studentLiveRoom=null,liveMonitorTimer=null,liveRooms=new Map(),liveConnecting=new Set(),liveLoading=false;
+(()=>{const $=id=>document.getElementById(id),cfg=window.SARWAN_CONFIG||{};let db,user,role="student",exams=[],studentsCache=[],editingExamId=null,current=null,answers={},stream=null,interval=null,left=0,lang="ps",submitting=false,studentLiveRoom=null,liveMonitorTimer=null,liveRooms=new Map(),liveConnecting=new Set(),liveReconnectTimers=new Map(),liveLoading=false;
 const tr={ps:{welcome:"ښه راغلاست!",intro:"د آنلاین امتحانونو او زده‌کوونکو د مدیریت مرکز",login:"ننوتل",register:"د زده‌کوونکي ثبت",dashboard:"ډشبورډ",exams:"امتحانونه",create:"نوی امتحان",results:"پایلې",start:"پیل",finish:"امتحان ختمول",logout:"وتل",admin:"مدیر",student:"زده‌کوونکی",available:"شته امتحانونه",none:"اوس مهال امتحان نشته"},fa:{welcome:"خوش آمدید!",intro:"مرکز مدیریت امتحان‌های آنلاین",login:"ورود",register:"ثبت‌نام شاگرد",dashboard:"داشبورد",exams:"امتحان‌ها",create:"امتحان جدید",results:"نتایج",start:"شروع",finish:"پایان امتحان",logout:"خروج",admin:"مدیر",student:"شاگرد",available:"امتحان‌های موجود",none:"فعلاً امتحانی موجود نیست"},en:{welcome:"Welcome!",intro:"Online examination and student management center",login:"Sign in",register:"Student registration",dashboard:"Dashboard",exams:"Exams",create:"New exam",results:"Results",start:"Start",finish:"Finish exam",logout:"Log out",admin:"Admin",student:"Student",available:"Available exams",none:"No exams available"}};
 const t=k=>tr[lang][k]||k;
 const uiText={
@@ -267,33 +267,46 @@ async function start(exam){
 async function enableCamera(){
   if(!current||role!=="student")return;
   const button=$("enableCamera");button.disabled=true;
-  let localStream=null;
+  let localStream=null,room=null;
   try{
     if(!navigator.mediaDevices?.getUserMedia)throw new Error("دا براوزر د کمرې اجازه نه شي ورکولای.");
     localStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
+    stream=localStream;
     if(!window.LivekitClient)throw new Error("د ژوندۍ کمرې خدمت نه دی پورته شوی.");
     const {data,error}=await db.functions.invoke("livekit-token",{body:{roomName:current.roomName}});
     if(error||data?.error||!data?.token||!data?.serverUrl)throw new Error(data?.error||"د کمرې د نښلولو اجازه ترلاسه نه شوه.");
-    const room=new LivekitClient.Room({adaptiveStream:true,dynacast:true});
+    room=new LivekitClient.Room({adaptiveStream:true,dynacast:true});
+    studentLiveRoom=room;
+    room.on(LivekitClient.RoomEvent.Reconnecting,()=>{$("cameraNotice").textContent="د کمرې اړیکه کمزورې شوې؛ بېرته نښلېږي...";});
+    room.on(LivekitClient.RoomEvent.Reconnected,()=>{$("cameraNotice").textContent="کمره بېرته فعاله شوه؛ مدیر کولای شي ژوندۍ ویډیو وویني.";});
+    room.on(LivekitClient.RoomEvent.Disconnected,()=>{
+      if(studentLiveRoom!==room||submitting||!current)return;
+      studentLiveRoom=null;
+      if(stream){stream.getTracks().forEach(track=>track.stop());stream=null;}
+      $("cam").srcObject=null;$("cam").classList.add("hidden");
+      button.classList.remove("hidden");button.disabled=false;
+      $("cameraNotice").textContent="د کمرې اړیکه پرې شوه. د بیا نښلولو لپاره د کمرې تڼۍ کېکاږئ.";
+    });
     await room.connect(data.serverUrl,data.token);
     await room.localParticipant.publishTrack(localStream.getVideoTracks()[0],{source:LivekitClient.Track.Source.Camera,name:"exam-camera"});
-    studentLiveRoom=room;stream=localStream;$("cam").srcObject=localStream;$("cam").classList.remove("hidden");
+    $("cam").srcObject=localStream;$("cam").classList.remove("hidden");
     $("cameraNotice").textContent="کمره فعاله ده؛ مدیر کولای شي ژوندۍ ویډیو وویني.";
     button.classList.add("hidden");
   }catch(e){
-    if(studentLiveRoom){try{await studentLiveRoom.disconnect()}catch{}studentLiveRoom=null;}
-    if(localStream)localStream.getTracks().forEach(t=>t.stop());
+    if(studentLiveRoom===room)studentLiveRoom=null;
+    if(room){try{await room.disconnect()}catch{}}
+    if(localStream)localStream.getTracks().forEach(track=>track.stop());
+    if(stream===localStream)stream=null;
     button.disabled=false;
     $("cameraNotice").textContent="کمره فعاله نه شوه؛ امتحان مو بې له کمرې روان دی. "+(e?.message||"");
   }
-}
-$("enableCamera").onclick=enableCamera;
+}$("enableCamera").onclick=enableCamera;
 function clock(){$("clock").textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0")}
 function stopCam(){if(studentLiveRoom){try{studentLiveRoom.disconnect()}catch{}studentLiveRoom=null}if(stream){stream.getTracks().forEach(x=>x.stop());stream=null}$("cam").classList.add("hidden")}
 if($("camOff"))$("camOff").onclick=stopCam;$("finish").onclick=finish;
 async function finish(){if(!current||submitting)return;submitting=true;$("finish").disabled=true;if(interval)clearInterval(interval);stopCam();const exam_id=current.id;const {data,error}=await db.functions.invoke("submit-exam",{body:{exam_id,answers}});$("finish").disabled=false;submitting=false;if(error){say(await showFunctionError(error));return;}if(data?.error){say(data.error);return;}try{localStorage.removeItem("sarwan_exam_answers_"+user.id+"_"+exam_id);}catch{}$("taking").classList.add("hidden");current=null;say(data.certificate_no?"مبارک! ستاسو د ۷۵٪ څخه لوړو نمرو له امله سرتیفیکټ صادر شو. د ثبت شمېره: "+data.certificate_no:"امتحان مو په بریالیتوب وسپاره. پایله به مدیر وګوري."+(data.certificate_error?" د سرتیفیکټ د ثبت ستونزه: "+data.certificate_error:""));if(data.certificate_no){const a=document.createElement("a");a.href="verify.html?number="+encodeURIComponent(data.certificate_no);a.target="_blank";a.rel="noopener";a.textContent="د سرتیفیکټ آنلاین تصدیق وګورئ";a.style.cssText="display:inline-block;margin:12px 0;padding:12px 16px;background:#166534;color:white;border-radius:10px;text-decoration:none;font-weight:bold";$("message").append(document.createElement("br"),a);}}
 async function startLiveMonitor(){if(role!=="admin")return;if(liveMonitorTimer)clearInterval(liveMonitorTimer);await loadLiveSessions();liveMonitorTimer=setInterval(loadLiveSessions,5000);}
-function stopLiveMonitor(){if(liveMonitorTimer){clearInterval(liveMonitorTimer);liveMonitorTimer=null;}liveRooms.forEach(x=>{try{x.room?.disconnect()}catch{};x.card?.remove()});liveRooms.clear();liveConnecting.clear();}
+function stopLiveMonitor(){if(liveMonitorTimer){clearInterval(liveMonitorTimer);liveMonitorTimer=null;}liveReconnectTimers.forEach(timer=>clearTimeout(timer));liveReconnectTimers.clear();const items=[...liveRooms.values()];liveRooms.clear();items.forEach(x=>{try{x.room?.disconnect()}catch{};x.card?.remove()});liveConnecting.clear();}
 async function loadLiveSessions(){
   if(role!=="admin"||liveLoading)return;liveLoading=true;
   try{
@@ -323,10 +336,27 @@ async function connectAdminCamera(s){
     const room=new LivekitClient.Room({adaptiveStream:true,dynacast:true});item.room=room;
     room.on(LivekitClient.RoomEvent.TrackSubscribed,(track)=>{if(track.kind===LivekitClient.Track.Kind.Video){videoBox.innerHTML="";const video=track.attach();video.autoplay=true;video.playsInline=true;video.muted=true;video.style.width="100%";video.style.aspectRatio="16/9";videoBox.append(video);status.textContent="ژوندۍ کمره فعاله ده";status.classList.add("camera-live");}});
     room.on(LivekitClient.RoomEvent.TrackUnsubscribed,track=>{try{track.detach()}catch{};status.textContent="کمره لنډمهاله پرې شوه.";});
-    room.on(LivekitClient.RoomEvent.Disconnected,()=>{status.textContent="له کمرې سره اړیکه پرې شوه.";status.classList.remove("camera-live");});
+    room.on(LivekitClient.RoomEvent.Reconnecting,()=>{status.textContent="د کمرې اړیکه بیا ټینګېږي...";status.classList.remove("camera-live");});
+    room.on(LivekitClient.RoomEvent.Reconnected,()=>{status.textContent="کمره بېرته فعاله شوه";status.classList.add("camera-live");});
+    room.on(LivekitClient.RoomEvent.Disconnected,()=>{
+      status.textContent="اړیکه پرې شوه؛ سیستم د بیا نښلولو هڅه کوي.";
+      status.classList.remove("camera-live");
+      if(liveRooms.get(s.id)===item){
+        liveRooms.delete(s.id);card.remove();
+        const oldTimer=liveReconnectTimers.get(s.id);if(oldTimer)clearTimeout(oldTimer);
+        const timer=setTimeout(()=>{liveReconnectTimers.delete(s.id);if(role==="admin"&&liveMonitorTimer&&!liveRooms.has(s.id)&&!liveConnecting.has(s.id))loadLiveSessions();},3000);
+        liveReconnectTimers.set(s.id,timer);
+      }
+    });
     await room.connect(data.serverUrl,data.token);
     status.textContent="وصل شو؛ د زده‌کوونکي د کمرې انتظار...";
-  }catch(e){status.textContent="کمره ونه نښلېده: "+(e?.message||String(e));}
+  }catch(e){
+    status.textContent="کمره ونه نښلېده: "+(e?.message||String(e));
+    if(liveRooms.get(s.id)===item){liveRooms.delete(s.id);card.remove();}
+    const oldTimer=liveReconnectTimers.get(s.id);if(oldTimer)clearTimeout(oldTimer);
+    const timer=setTimeout(()=>{liveReconnectTimers.delete(s.id);if(role==="admin"&&liveMonitorTimer&&!liveRooms.has(s.id)&&!liveConnecting.has(s.id))loadLiveSessions();},5000);
+    liveReconnectTimers.set(s.id,timer);
+  }
   finally{liveConnecting.delete(s.id);}
 }
 $("refreshLive").onclick=loadLiveSessions;
