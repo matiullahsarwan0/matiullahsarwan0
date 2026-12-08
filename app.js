@@ -152,7 +152,8 @@ function translatePage(){
  });
 }
 function say(s){$("message").textContent=s;$("message").classList.remove("hidden");}
-Object.assign(uiText,{"سرتیفیکټونه":"Certificates"});Object.assign(uiDari,{"سرتیفیکټونه":"گواهی‌نامه‌ها"});\nfunction translatePublicVerification(){
+Object.assign(uiText,{"سرتیفیکټونه":"Certificates"});Object.assign(uiDari,{"سرتیفیکټونه":"گواهی‌نامه‌ها"});
+function translatePublicVerification(){
  const p=document.querySelector(".public-verify p"),h=document.getElementById("publicVerifyTitle"),a=document.querySelector('header a[href="verify.html"]'),inp=document.getElementById("publicVerifyNumber"),btn=document.querySelector("#publicVerifyForm button");
  const values={
  ps:{h:"د سرتیفیکټ آنلاین تصدیق",p:"هر څوک کولای شي د سرتیفیکټ د ثبت شمېره دلته ولیکي او د شاګرد نوم، د پلار نوم او د کورس معلومات په رسمي ډول تصدیق کړي. د اکاډمۍ حساب ته ننوتل اړین نه دي.",a:"د سرتیفیکټ تصدیق",ph:"Online Registration No. — SEA-2026-...",btn:"سرتیفیکټ تصدیق کړه"},
