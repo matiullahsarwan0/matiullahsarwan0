@@ -267,12 +267,16 @@ async function start(exam){
 async function enableCamera(){
   if(!current||role!=="student")return;
   const button=$("enableCamera");button.disabled=true;
-  let localStream=null,room=null;
+  let localStream=null,room=null,cameraStep="د کمرې اجازه اخیستل";
   try{
     if(!navigator.mediaDevices?.getUserMedia)throw new Error("دا براوزر د کمرې اجازه نه شي ورکولای.");
-    localStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
+    cameraStep="د موبایل کمرې ته لاسرسی";
+    localStream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});
     stream=localStream;
+    cameraStep="د LiveKit خدمت پورته کول";
     if(!window.LivekitClient)throw new Error("د ژوندۍ کمرې خدمت نه دی پورته شوی.");
+    cameraStep="له سرور څخه د کمرې اجازه اخیستل";
+    if(!current.roomName)throw new Error("د امتحان د کمرې Room ID نشته؛ امتحان بیا پیل کړئ.");
     const {data,error}=await db.functions.invoke("livekit-token",{body:{roomName:current.roomName}});
     if(error||data?.error||!data?.token||!data?.serverUrl)throw new Error(data?.error||"د کمرې د نښلولو اجازه ترلاسه نه شوه.");
     room=new LivekitClient.Room({adaptiveStream:true,dynacast:true});
@@ -287,7 +291,9 @@ async function enableCamera(){
       button.classList.remove("hidden");button.disabled=false;
       $("cameraNotice").textContent="د کمرې اړیکه پرې شوه. د بیا نښلولو لپاره د کمرې تڼۍ کېکاږئ.";
     });
+    cameraStep="له ژوندۍ کمرې سرور سره نښلېدل";
     await room.connect(data.serverUrl,data.token);
+    cameraStep="د کمرې ویډیو خپرول";
     await room.localParticipant.publishTrack(localStream.getVideoTracks()[0],{source:LivekitClient.Track.Source.Camera,name:"exam-camera"});
     $("cam").srcObject=localStream;$("cam").classList.remove("hidden");
     $("cameraNotice").textContent="کمره فعاله ده؛ مدیر کولای شي ژوندۍ ویډیو وویني.";
@@ -298,7 +304,8 @@ async function enableCamera(){
     if(localStream)localStream.getTracks().forEach(track=>track.stop());
     if(stream===localStream)stream=null;
     button.disabled=false;
-    $("cameraNotice").textContent="کمره فعاله نه شوه؛ امتحان مو بې له کمرې روان دی. "+(e?.message||"");
+    const detail=[e?.name,e?.message].filter(Boolean).join(": ")||String(e)||"نامعلومه خطا";
+    $("cameraNotice").textContent="کمره فعاله نه شوه ("+cameraStep+"): "+detail+"؛ امتحان مو بې له کمرې روان دی.";
   }
 }$("enableCamera").onclick=enableCamera;
 function clock(){$("clock").textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0")}
