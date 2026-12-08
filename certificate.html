@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ps" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Certificate | Sarwan Education Academy</title>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef2f7;color:#10264b;font-family:Georgia,"Noto Naskh Arabic",Arial,sans-serif}
+.toolbar{max-width:1100px;margin:18px auto;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+button,.toolbar a{border:0;border-radius:9px;padding:12px 18px;background:#173d70;color:#fff;text-decoration:none;font-weight:bold;cursor:pointer}
+#loading{max-width:1000px;margin:30px auto;text-align:center;padding:24px;background:#fff;border-radius:12px}
+#error{display:none;max-width:1000px;margin:30px auto;text-align:center;padding:24px;color:#9f1239;background:#fff1f2;border:1px solid #fda4af;border-radius:12px}
+.certificate{display:none;position:relative;max-width:1100px;min-height:760px;margin:20px auto;padding:38px 48px;background:#fffdf7;border:12px double #bd922e;outline:3px solid #14365d;outline-offset:-22px;box-shadow:0 16px 45px #0f172a22;overflow:hidden}
+.certificate:before{content:"";position:absolute;inset:18px;border:2px solid #173d70;pointer-events:none}
+.certificate:after{content:"";position:absolute;width:520px;height:520px;border:2px solid #e8d9ad;border-radius:50%;opacity:.22;top:140px;left:calc(50% - 260px);box-shadow:0 0 0 18px #e8d9ad,0 0 0 38px #f5ebd1;pointer-events:none}
+.inner{position:relative;z-index:1}
+.topline{display:flex;justify-content:space-between;align-items:center;color:#173d70;font-size:13px;font-weight:bold;letter-spacing:1px}
+.logo{margin:4px auto 8px;width:76px;height:76px;border:3px solid #bd922e;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;background:#fff9e8}
+.academy{text-align:center;font-family:Georgia,serif;font-size:clamp(25px,4vw,42px);font-weight:bold;letter-spacing:1px;color:#102e56;margin:4px 0}
+.rule{height:4px;max-width:680px;margin:10px auto 18px;background:linear-gradient(90deg,transparent,#c49a36,#173d70,#c49a36,transparent)}
+.ribbon{text-align:center;font-family:Georgia,serif;font-size:clamp(22px,3vw,32px);font-style:italic;color:#c49a36;font-weight:bold;margin:12px 0}
+.intro{text-align:center;font-size:19px;margin:14px 0}
+.student{text-align:center;font-family:Georgia,serif;font-size:clamp(28px,4.5vw,46px);font-style:italic;font-weight:bold;border-bottom:2px solid #c49a36;max-width:760px;margin:8px auto;padding:8px 12px;color:#173d70}
+.father{text-align:center;font-size:19px;margin:12px 0}
+.passed{text-align:center;font-size:18px;margin:10px 0}
+.course{text-align:center;font-family:Georgia,serif;font-size:28px;font-weight:bold;color:#173d70;margin:10px auto 4px}
+.score{text-align:center;font-size:21px;font-weight:bold;color:#9b721e;margin:8px auto 14px}
+.message{text-align:center;font-style:italic;font-size:17px;margin:12px 0 24px}
+.bottom{display:grid;grid-template-columns:1fr 190px 1fr;gap:15px;align-items:end;margin-top:22px}
+.details{font-size:15px;line-height:2}.details b{color:#173d70}
+.qrbox{text-align:center;background:white;border:2px solid #173d70;border-radius:12px;padding:10px;width:170px;justify-self:center}
+#qr{display:block;width:140px;height:140px;margin:0 auto}
+.qrlabel{font-size:12px;font-weight:bold;margin-top:4px}
+.sign{text-align:center;border-top:1px solid #173d70;padding-top:8px;font-weight:bold}
+.manager{font-family:Georgia,serif;font-size:18px}
+.stamp{display:inline-flex;align-items:center;justify-content:center;width:90px;height:90px;border:3px double #1d4ed8;border-radius:50%;color:#1d4ed8;font-size:11px;font-weight:bold;text-align:center;transform:rotate(-12deg);margin:12px}
+.reg{text-align:center;margin:22px auto 0;padding:10px 16px;border:2px solid #bd922e;border-radius:8px;max-width:460px;background:#fff9e8;color:#173d70;font-weight:bold;direction:ltr;letter-spacing:1px}
+.reg small{display:block;direction:ltr;font-size:11px;color:#765719;letter-spacing:2px;margin-bottom:4px}
+.foot{text-align:center;font-size:11px;color:#53657b;margin-top:14px}
+@media(max-width:700px){.certificate{margin:8px;padding:30px 22px;min-height:0}.bottom{grid-template-columns:1fr 1fr}.qrbox{grid-column:1/-1;grid-row:1}.sign{min-width:0}.details{font-size:13px}.topline{font-size:10px}}
+@media print{
+ @page{size:A4 landscape;margin:7mm}
+ body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .toolbar,#loading,#error{display:none!important}
+ .certificate{display:block!important;max-width:none;width:100%;height:190mm;min-height:0;margin:0;padding:28px 38px;box-shadow:none;page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="toolbar"><button onclick="window.print()">سرتیفیکټ چاپ / PDF</button><a id="verifyLink" href="verify.html">آنلاین تصدیق</a></div>
+<div id="loading">سرتیفیکټ پورته کېږي، مهرباني وکړئ انتظار وکړئ...</div>
+<div id="error"></div>
+<section class="certificate" id="certificate">
+ <div class="inner">
+  <div class="topline"><span>LEARN TODAY • LEAD TOMORROW</span><span>KNOWLEDGE BUILDS THE FUTURE</span></div>
+  <div class="logo">🎓</div>
+  <h1 class="academy">SARWAN EDUCATION ACADEMY</h1>
+  <div class="rule"></div>
+  <div class="ribbon">Certificate of Achievement</div>
+  <div class="intro">دا تصدیق کېږي چې</div>
+  <div class="student" id="studentName">—</div>
+  <div class="father">د پلار نوم: <b id="fatherName">—</b></div>
+  <div class="passed">په بریالیتوب سره یې د لاندې کورس / امتحان بشپړ کړی دی</div>
+  <div class="course" id="courseName">—</div>
+  <div class="score">ترلاسه شوې نمرې: <span id="score">—</span> <span id="percent"></span></div>
+  <div class="message">موږ ستاسو د هڅو او لاسته راوړنې ستاینه کوو. د لا زیاتو بریاوو په هیله!</div>
+  <div class="bottom">
+   <div class="details"><div>د صادرېدو نېټه: <b id="issueDate">—</b></div><div>اداره: <b>Sarwan Education Academy</b></div><div class="stamp">OFFICIAL<br>ACADEMY<br>SEAL</div></div>
+   <div class="qrbox"><canvas id="qr" width="140" height="140"></canvas><div class="qrlabel">SCAN TO VERIFY</div></div>
+   <div class="sign"><div class="manager">Matiullah Sarwan</div><div>Manager</div><div style="font-size:12px;margin-top:5px">SARWAN EDUCATION ACADEMY</div></div>
+  </div>
+  <div class="reg"><small>ONLINE REGISTRATION NO.</small><span id="registration">—</span></div>
+  <div class="foot">دا سرتیفیکټ د آنلاین ثبت شمېرې او QR Code له لارې په رسمي ویبپاڼه کې تصدیق کېدای شي.</div>
+ </div>
+</section>
+<script>
+const $=id=>document.getElementById(id);
+async function loadCertificate(){
+ const number=new URLSearchParams(location.search).get("number")||"";
+ const cfg=window.SARWAN_CONFIG||{};
+ if(!number){$("loading").style.display="none";$("error").style.display="block";$("error").textContent="د سرتیفیکټ د ثبت شمېره نشته.";return;}
+ if(!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY){$("loading").style.display="none";$("error").style.display="block";$("error").textContent="د تصدیق خدمت تنظیمات ونه موندل شول.";return;}
+ try{
+  const response=await fetch(cfg.SUPABASE_URL+"/functions/v1/verify-certificate",{method:"POST",headers:{"Content-Type":"application/json","apikey":cfg.SUPABASE_ANON_KEY},body:JSON.stringify({registration_no:number})});
+  const data=await response.json();
+  if(!response.ok||!data.found)throw new Error(data.message||data.error||"دا سرتیفیکټ ونه موندل شو.");
+  const c=data.certificate;
+  $("studentName").textContent=c.student_name;$("fatherName").textContent=c.father_name||"نه دی ثبت شوی";
+  $("courseName").textContent=c.course_name;$("score").textContent=c.score+" / "+c.total;
+  $("percent").textContent="("+Number(c.percentage).toFixed(2)+"%)";
+  $("issueDate").textContent=new Date(c.issued_at).toLocaleDateString("ps-AF");
+  $("registration").textContent=c.registration_no;
+  const verifyUrl=location.origin+"/verify.html?number="+encodeURIComponent(c.registration_no);
+  $("verifyLink").href=verifyUrl;
+  if(!window.QRCode)throw new Error("QR Code کتابتون پورته نه شو؛ انټرنېټ وګورئ.");
+  await QRCode.toCanvas($("qr"),verifyUrl,{width:140,margin:1,errorCorrectionLevel:"H"});
+  $("loading").style.display="none";$("certificate").style.display="block";
+  document.title="Certificate - "+c.student_name+" - Sarwan Education Academy";
+ }catch(e){$("loading").style.display="none";$("error").style.display="block";$("error").textContent=e.message||"سرتیفیکټ ونه موندل شو.";}
+}
+loadCertificate();
+</script>
+</body></html>
