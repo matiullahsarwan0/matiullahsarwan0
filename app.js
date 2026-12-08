@@ -355,7 +355,7 @@ async function results(){
       if(!profile.full_name||!profile.father_name)return say("د شاګرد نوم یا د پلار نوم په پروفایل کې نشته؛ لومړی یې بشپړ کړئ.");
       issue.disabled=true;issue.textContent="ثبتېږي...";
       const registration_no="SEA-"+new Date().getFullYear()+"-"+crypto.randomUUID().replace(/-/g,"").slice(0,14).toUpperCase();
-      const payload={registration_no,student_id:x.student_id,exam_id:x.exam_id,attempt_id:x.id,student_name:profile.full_name,father_name:profile.father_name,course_name:ex.title,score:x.score,total:x.total,percentage:Number(pct.toFixed(2)),revoked:false};
+      const payload={registration_no,student_id:x.student_id,exam_id:x.exam_id,attempt_id:x.id,student_name:profile.full_name,father_name:profile.father_name,course_name:ex.subject||ex.title,score:x.score,total:x.total,percentage:Number(pct.toFixed(2)),revoked:false};
       const {data:created,error:createError}=await db.from("certificates").insert(payload).select("registration_no").single();
       if(createError){issue.disabled=false;issue.textContent="سرتیفیکټ صادرول";return say("سرتیفیکټ ثبت نه شو: "+createError.message);}
       say("سرتیفیکټ په بریالیتوب صادر شو. د ثبت شمېره: "+created.registration_no);
