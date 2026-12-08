@@ -8,6 +8,7 @@ create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   full_name text not null default '',
   student_code text,
+  father_name text,
   created_at timestamptz default now()
 );
 create unique index if not exists profiles_student_code_normalized_unique
@@ -47,6 +48,26 @@ create table if not exists public.attempts (
   created_at timestamptz default now()
 );
 
+
+create table if not exists public.certificates (
+  id uuid primary key default gen_random_uuid(),
+  registration_no text not null unique,
+  student_id uuid not null references auth.users(id) on delete restrict,
+  exam_id uuid not null references public.exams(id) on delete restrict,
+  attempt_id uuid not null unique references public.attempts(id) on delete restrict,
+  student_name text not null,
+  father_name text not null default '',
+  course_name text not null,
+  score integer not null,
+  total integer not null check (total > 0),
+  percentage numeric(5,2) not null check (percentage > 90 and percentage <= 100),
+  issued_at timestamptz not null default now(),
+  revoked boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+alter table public.certificates enable row level security;
+
 create or replace function private.is_admin()
 returns boolean
 language sql stable security definer
@@ -73,6 +94,7 @@ alter table public.exams enable row level security;
 alter table public.questions enable row level security;
 alter table public.question_answers enable row level security;
 alter table public.attempts enable row level security;
+alter table public.certificates enable row level security;
 
 drop policy if exists "profile read own or admin" on public.profiles;
 create policy "profile read own or admin" on public.profiles for select to authenticated using(id=(select auth.uid()) or (select private.is_admin()));
@@ -97,10 +119,10 @@ drop policy if exists "student inserts own attempt" on public.attempts;
 grant usage on schema public to authenticated;
 grant select, update on public.profiles to authenticated;
 grant select on public.user_roles to authenticated;
-grant select, insert, update, delete on public.exams, public.questions, public.question_answers to authenticated;
+grant select, insert, update, delete on public.exams, public.questions, public.question_answers, public.certificates to authenticated;
 grant select on public.attempts to authenticated;
 revoke insert, update, delete on public.attempts from authenticated;
-grant select, insert, update, delete on public.attempts, public.question_answers to service_role;
+grant select, insert, update, delete on public.attempts, public.question_answers, public.certificates to service_role;
 
 -- Set the first administrator manually after creating the intended Auth user:
 -- insert into public.user_roles(user_id,role) values ('YOUR-USER-UUID','admin')
