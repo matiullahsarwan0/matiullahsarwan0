@@ -2,7 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { AccessToken } from "npm:livekit-server-sdk";
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "https://matiullahsarwan0.github.io",
+  "Access-Control-Allow-Origin": "https://sarwanacademy.github.io",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
