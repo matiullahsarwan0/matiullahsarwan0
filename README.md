@@ -12,11 +12,11 @@ A multilingual (Pashto, Dari, English) online examination center.
 
 ## GitHub Pages deployment
 
-The repository name must be `matiullahsarwan0.github.io`. Publish from the `main` branch and the root folder. The `.nojekyll` file keeps GitHub Pages from treating this static HTML/JavaScript site as a Jekyll project.
+The repository name is `sarwanacademy.github.io`. Publish from the `main` branch and the root folder. The `.nojekyll` file keeps GitHub Pages from treating this static HTML/JavaScript site as a Jekyll project.
 
 After a push, check **Actions → pages build and deployment**. The site URL is:
 
-https://matiullahsarwan0.github.io/
+https://sarwanacademy.github.io/
 
 ## Supabase configuration
 
