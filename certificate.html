@@ -133,6 +133,16 @@ body{margin:0;background:#edf1f7;color:#102b50;font-family:Georgia,"Noto Naskh A
  #certificate #qr{width:29mm!important;height:29mm!important}
  #certificate .verify-address{font-size:5.5pt!important}
 }
+
+/* Raise the official seal so it sits visually with the signature/date, not at the bottom edge. */
+#certificate .lower>.seal{transform:translateY(-42px) rotate(-12deg)!important;align-self:center!important}
+@media(max-width:800px){
+ #certificate .lower>.seal{transform:translateY(-18px) rotate(-12deg)!important}
+}
+@media print{
+ #certificate .lower>.seal{transform:translateY(-12mm) rotate(-12deg)!important}
+}
+
 </style>
 </head>
 <body>
