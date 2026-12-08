@@ -368,5 +368,31 @@ async function results(){
   $("results").append(section);
  });
 }
+
+async function loadCertificates(){
+ if(role!=="admin"||!db)return;
+ const box=$("certificateList");if(!box)return;
+ box.textContent="د سرتیفیکټونو لېست لوستل کېږي...";
+ const {data,error}=await db.from("certificates").select("id,registration_no,student_name,father_name,course_name,score,total,percentage,issued_at,revoked").order("issued_at",{ascending:false});
+ if(error){box.textContent="د سرتیفیکټونو لېست ونه لوستل شو: "+error.message;return;}
+ box.innerHTML="";
+ if(!data?.length){box.textContent="تر اوسه هېڅ سرتیفیکټ نه دی صادر شوی.";return;}
+ data.forEach(c=>{
+  const card=document.createElement("article");card.className="item";
+  const title=document.createElement("h3");title.textContent=c.student_name||"بې نومه شاګرد";card.append(title);
+  const details=document.createElement("div");details.className="muted";
+  details.textContent="د پلار نوم: "+(c.father_name||"—")+" | کورس: "+(c.course_name||"—")+" | نمرې: "+c.score+"/"+c.total+" ("+Number(c.percentage||0).toFixed(2)+"%)";
+  card.append(details);
+  const reg=document.createElement("div");reg.style.cssText="direction:ltr;text-align:center;font-weight:700;color:#4338ca;margin:10px 0";reg.textContent="Registration No: "+c.registration_no;card.append(reg);
+  const date=document.createElement("div");date.className="muted";date.textContent="د صادرېدو نېټه: "+(c.issued_at?new Date(c.issued_at).toLocaleString():"—");card.append(date);
+  const status=document.createElement("b");status.textContent=c.revoked?"لغوه شوی":"معتبر";status.style.color=c.revoked?"#be123c":"#059669";card.append(status);
+  const actions=document.createElement("div");actions.className="row";
+  if(!c.revoked){const print=document.createElement("a");print.href="certificate.html?number="+encodeURIComponent(c.registration_no);print.target="_blank";print.rel="noopener";print.textContent="سرتیفیکټ وګورئ / چاپ کړئ";print.style.cssText="display:inline-block;padding:10px 14px;border-radius:10px;background:linear-gradient(110deg,#1d4ed8,#7c3aed);color:white;text-decoration:none;font-weight:bold;margin:6px";actions.append(print);}
+  const verify=document.createElement("a");verify.href="verify.html?number="+encodeURIComponent(c.registration_no);verify.target="_blank";verify.rel="noopener";verify.textContent="عامه تصدیق پاڼه";verify.style.cssText="display:inline-block;padding:10px 14px;border-radius:10px;background:linear-gradient(110deg,#059669,#0d9488);color:white;text-decoration:none;font-weight:bold;margin:6px";actions.append(verify);
+  card.append(actions);box.append(card);
+ });
+}
+$("refreshCertificates").onclick=loadCertificates;
+
 init();
 })();
