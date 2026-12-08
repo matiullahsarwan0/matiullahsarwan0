@@ -60,7 +60,7 @@ create table if not exists public.certificates (
   course_name text not null,
   score integer not null,
   total integer not null check (total > 0),
-  percentage numeric(5,2) not null check (percentage > 90 and percentage <= 100),
+  percentage numeric(5,2) not null check (percentage > 75 and percentage <= 100),
   issued_at timestamptz not null default now(),
   revoked boolean not null default false,
   created_at timestamptz not null default now()
