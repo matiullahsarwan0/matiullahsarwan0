@@ -89,6 +89,19 @@ body{margin:0;background:#edf1f7;color:#102b50;font-family:Georgia,"Noto Naskh A
  .manager{font-size:13pt!important}.role{font-size:9pt!important}
  .foot{display:none!important}
 }
+
+/* Certificate finishing: reliable printable QR and a complete lower footer */
+#qr{display:block;width:150px;height:150px;object-fit:contain;background:#fff;padding:4px}
+.qrpanel{break-inside:avoid;page-break-inside:avoid}
+.foot{background:linear-gradient(90deg,#092b52,#17466c,#092b52);color:#f7e6ad;border-top:3px solid #d5a52e;border-radius:5px;padding:7px 14px;font-weight:bold;letter-spacing:.3px}
+@media print{
+ #certificate .inner{grid-template-rows:7% 10% 7% 9% 40% 24% 3%!important}
+ #certificate .lower{grid-template-columns:36% 25% 39%!important}
+ #certificate .foot{display:flex!important;grid-row:7!important;align-items:center!important;justify-content:center!important;position:relative!important;inset:auto!important;width:100%!important;height:100%!important;margin:0!important;padding:1mm 3mm!important;background:#092b52!important;color:#f7e6ad!important;border-top:1mm solid #d5a52e!important;border-radius:1mm!important;font-size:7pt!important;text-align:center!important}
+ #certificate #qr{display:block!important;width:27mm!important;height:27mm!important;object-fit:contain!important;background:#fff!important;padding:1mm!important}
+ .qrpanel{break-inside:avoid!important;page-break-inside:avoid!important}
+}
+
 </style>
 </head>
 <body>
@@ -112,7 +125,7 @@ body{margin:0;background:#edf1f7;color:#102b50;font-family:Georgia,"Noto Naskh A
 <div class="score">with an outstanding score of <span id="scoreValue">—</span> <span id="percent">—</span></div>
 <div class="message">We are proud of your hard work and excellent performance.<br>Keep striving for greater success!</div>
 </div>
-<div class="qrpanel"><div class="qrlabel">SCAN TO VERIFY</div><canvas id="qr" width="150" height="150"></canvas><div class="reg"><small>Online Registration No.</small><span id="registration">—</span></div></div>
+<div class="qrpanel"><div class="qrlabel">SCAN TO VERIFY</div><img id="qr" alt="Certificate verification QR code" width="150" height="150"><div class="reg"><small>Online Registration No.</small><span id="registration">—</span></div></div>
 </div>
 <div class="lower">
 <div class="details"><div>Student Name: <b id="detailName">—</b></div><div>Father's Name: <b id="detailFather">—</b></div><div>Course Name: <b id="detailCourse">—</b></div></div>
@@ -146,7 +159,17 @@ async function loadCertificate(){
   const verifyUrl=location.origin+"/verify.html?number="+encodeURIComponent(c.registration_no);
   $("verifyLink").href=verifyUrl;
   if(!window.QRCode)throw new Error("QR Code کتابتون پورته نه شو؛ انټرنېټ وګورئ.");
-  await QRCode.toCanvas($("qr"),verifyUrl,{width:150,margin:1,errorCorrectionLevel:"H"});
+  try{
+   if(window.QRCode && typeof QRCode.toDataURL==="function"){
+    $("qr").src=await QRCode.toDataURL(verifyUrl,{width:360,margin:4,errorCorrectionLevel:"H"});
+   }else{
+    $("qr").src="https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=16&data="+encodeURIComponent(verifyUrl);
+   }
+   await new Promise((resolve,reject)=>{if($("qr").complete&&$("qr").naturalWidth>0)return resolve();$("qr").onload=resolve;$("qr").onerror=reject;});
+  }catch(qrError){
+   $("qr").src="https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=16&data="+encodeURIComponent(verifyUrl);
+   await new Promise((resolve,reject)=>{$("qr").onload=resolve;$("qr").onerror=reject;});
+  }
   $("loading").style.display="none";$("certificate").style.display="block";
   document.title="Certificate - "+c.student_name+" - Sarwan Education Academy";
  }catch(e){$("loading").style.display="none";$("error").style.display="block";$("error").textContent=e.message||"سرتیفیکټ ونه موندل شو.";}
