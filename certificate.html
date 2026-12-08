@@ -44,46 +44,49 @@ body{margin:0;background:#edf1f7;color:#102b50;font-family:Georgia,"Noto Naskh A
 .manager{font:bold 25px Georgia,serif;color:#102e55}.role{font:italic 20px Georgia,serif}
 .foot{text-align:center;color:#53657b;font:13px Arial,sans-serif;margin-top:12px}
 @media(max-width:800px){.certificate{padding:22px 18px;min-height:0}.main-grid{grid-template-columns:1fr}.medal{display:none}.main-grid .qrpanel{grid-column:1}.lower{grid-template-columns:1fr 1fr}.datebox{grid-column:1/-1}.motto{font-size:11px;padding:9px}.crest{height:80px}.crest .book{font-size:40px}.lower{grid-template-columns:1fr 1fr;gap:10px}.qrpanel{grid-column:1/-1;grid-row:1}.signature{min-width:0}.details{font-size:15px}.seal{width:100px;height:100px;font-size:10px}.father{font-size:19px}.passed{font-size:18px}.course{font-size:24px}.message{font-size:17px}}
+#certificate{direction:ltr}
+@media(min-width:801px){.certificate{direction:ltr}.main-grid{direction:ltr}.lower{direction:ltr}}
 @media print{
  @page{size:A4 landscape;margin:0}
+ *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
  html,body{width:297mm!important;height:210mm!important;margin:0!important;padding:0!important;background:#fff!important}
- body{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+ body{overflow:hidden!important}
  .toolbar,#loading,#error{display:none!important}
- #certificate{display:block!important;position:relative!important;width:297mm!important;height:210mm!important;min-height:210mm!important;max-height:210mm!important;margin:0!important;padding:0!important;border:3mm solid #c99a28!important;outline:1mm solid #102e55!important;outline-offset:-5mm!important;box-shadow:none!important;overflow:hidden!important;break-after:avoid!important;page-break-after:avoid!important}
+ #certificate{display:block!important;position:relative!important;width:297mm!important;height:210mm!important;min-height:210mm!important;max-height:210mm!important;margin:0!important;padding:5mm!important;border:3mm solid #c99a28!important;outline:1mm solid #102e55!important;outline-offset:-5mm!important;box-shadow:none!important;overflow:hidden!important;direction:ltr!important;break-after:avoid!important;page-break-after:avoid!important}
  #certificate:before{content:"";position:absolute;inset:3mm;border:1mm solid #102e55;z-index:0}
  #certificate:after{opacity:1}
- #certificate .corner{display:block!important;width:30mm;height:30mm;border-width:2mm}
- #certificate .inner{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important;display:block!important}
- .motto{position:absolute!important;left:0;right:0;top:0;height:7%!important;padding:2mm 7mm!important;font-size:12pt!important}
- .crest{position:absolute!important;top:7%;left:43%;width:14%;height:11%!important;margin:0!important}
- .crest .stars{font-size:10pt}.crest .laurel{font-size:14pt}.crest .book{font-size:26pt}
- .academy{position:absolute!important;top:18%;left:10%;right:10%;font-size:25pt!important;margin:0!important;text-align:center}
- .ribbon{position:absolute!important;top:25%;left:27%;width:46%;max-width:none!important;margin:0!important;padding:1mm 4mm!important;font-size:22pt!important}
- .main-grid{position:absolute!important;left:3%;right:3%;top:32%;height:47%!important;display:grid!important;grid-template-columns:17% 65% 18%!important;gap:0!important;align-items:center!important}
- .medal{display:flex!important;width:38mm!important;height:45mm!important;margin:auto!important;font-size:11pt!important}
- .medal span{font-size:20pt!important}
- .main-center{min-width:0!important;text-align:center!important}
- .intro{font-size:15pt!important;margin:0 0 1mm!important}
- .student{font-size:31pt!important;max-width:100%!important;margin:1mm auto!important;padding:1mm 2mm!important}
- .father{font-size:15pt!important;margin:1mm 0!important}
- .passed{font-size:13pt!important;margin:1mm 0!important}
- .course{font-size:19pt!important;margin:1mm auto!important;padding:1mm 8mm!important}
- .score{font-size:14pt!important;margin:1mm auto!important}
- .message{font-size:11pt!important;margin:1mm auto!important}
- .main-grid .qrpanel{display:block!important;position:relative!important;justify-self:center!important;width:39mm!important;padding:2mm!important;border:1mm double #12365e!important}
- .qrlabel{font-size:10pt!important}
- #qr{display:block!important;width:29mm!important;height:29mm!important}
- .reg{display:block!important;width:100%!important;max-width:100%!important;margin:2mm auto 0!important;padding:1mm!important;font-size:9pt!important;letter-spacing:0!important}
- .reg small{font-size:7pt!important;letter-spacing:0!important}
- .lower{position:absolute!important;left:7%;right:7%;bottom:1.5%;height:18%!important;display:grid!important;grid-template-columns:1.15fr .8fr 1fr!important;gap:5mm!important;align-items:end!important;margin:0!important}
- .details{font-size:10pt!important;line-height:1.5!important}
- .datebox{font-size:11pt!important;padding:1mm!important}
- .datebox b{font-size:15pt!important;margin-top:1mm!important}
- .lower .seal{display:flex!important;width:24mm!important;height:24mm!important;margin:1mm auto 0!important;font-size:7pt!important;border-width:1mm!important}
- .signature{display:block!important;justify-self:center!important;min-width:0!important;text-align:center!important}
- .signature img{display:block!important;width:42mm!important;height:17mm!important;object-fit:contain!important;margin:0 auto -1mm!important}
- .sigline{display:block!important;margin-bottom:1mm!important}
- .manager{font-size:14pt!important}.role{font-size:10pt!important}
+ #certificate .corner{display:block!important;width:28mm;height:28mm;border-width:1.5mm}
+ #certificate .inner{position:relative!important;inset:auto!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important;display:grid!important;grid-template-columns:100%!important;grid-template-rows:8% 13% 8% 10% 43% 18%!important;gap:0!important;direction:ltr!important}
+ .motto{position:relative!important;inset:auto!important;grid-row:1!important;height:100%!important;display:flex!important;align-items:center!important;justify-content:space-between!important;padding:1mm 7mm!important;font-size:11pt!important}
+ .crest{position:relative!important;inset:auto!important;grid-row:2!important;width:100%!important;height:100%!important;margin:0!important;display:flex!important;justify-content:center!important;align-items:center!important}
+ .crest .stars{font-size:9pt!important}.crest .laurel{font-size:12pt!important}.crest .book{font-size:25pt!important}
+ .academy{position:relative!important;inset:auto!important;grid-row:3!important;align-self:center!important;font-size:24pt!important;margin:0!important;text-align:center!important}
+ .ribbon{position:relative!important;inset:auto!important;grid-row:4!important;align-self:center!important;width:max-content!important;max-width:75%!important;margin:0 auto!important;padding:1mm 12mm!important;font-size:21pt!important}
+ .main-grid{position:relative!important;inset:auto!important;grid-row:5!important;width:100%!important;height:100%!important;display:grid!important;grid-template-columns:18% 64% 18%!important;grid-template-areas:"medal center qr"!important;gap:1mm!important;align-items:center!important;direction:ltr!important}
+ .medal{grid-area:medal!important;display:flex!important;justify-self:center!important;align-self:center!important;width:36mm!important;height:44mm!important;margin:0!important;font-size:10pt!important}
+ .medal span{font-size:19pt!important}
+ .main-center{grid-area:center!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;min-width:0!important;width:100%!important;direction:ltr!important;text-align:center!important}
+ .intro{font-size:14pt!important;margin:0 0 1mm!important}
+ .student{width:100%!important;max-width:100%!important;font-size:30pt!important;margin:1mm auto!important;padding:1mm!important;border-top:1mm double #c69a35!important;border-bottom:1mm double #c69a35!important}
+ .father{font-size:14pt!important;margin:1mm 0!important}
+ .passed{font-size:12pt!important;margin:1mm 0!important}
+ .course{font-size:18pt!important;margin:1mm auto!important;padding:1mm 8mm!important;border-width:1mm!important}
+ .score{font-size:13pt!important;margin:1mm auto!important}
+ .message{font-size:10pt!important;margin:1mm auto!important}
+ .main-grid .qrpanel{grid-area:qr!important;position:relative!important;inset:auto!important;display:block!important;justify-self:center!important;align-self:center!important;width:39mm!important;max-width:100%!important;padding:1.5mm!important;border:1mm double #12365e!important}
+ .qrlabel{font-size:9pt!important}
+ #qr{display:block!important;width:27mm!important;height:27mm!important;margin:1mm auto!important}
+ .reg{display:block!important;width:100%!important;max-width:100%!important;margin:1mm auto 0!important;padding:1mm!important;font-size:8pt!important;letter-spacing:0!important;overflow-wrap:anywhere!important}
+ .reg small{font-size:6.5pt!important;letter-spacing:0!important;margin-bottom:1mm!important}
+ .lower{position:relative!important;inset:auto!important;grid-row:6!important;width:100%!important;height:100%!important;display:grid!important;grid-template-columns:38% 24% 38%!important;gap:2mm!important;align-items:center!important;margin:0!important;direction:ltr!important}
+ .details{font-size:9pt!important;line-height:1.65!important;direction:ltr!important;text-align:left!important}
+ .datebox{font-size:10pt!important;padding:1mm!important}
+ .datebox b{font-size:14pt!important;margin-top:1mm!important}
+ .lower .seal{display:flex!important;width:22mm!important;height:22mm!important;margin:1mm auto 0!important;font-size:6pt!important;border-width:1mm!important}
+ .signature{display:block!important;justify-self:center!important;align-self:center!important;min-width:0!important;text-align:center!important}
+ .signature img{display:block!important;width:40mm!important;height:16mm!important;object-fit:contain!important;margin:0 auto!important}
+ .sigline{display:block!important;margin:0 auto 1mm!important}
+ .manager{font-size:13pt!important}.role{font-size:9pt!important}
  .foot{display:none!important}
 }
 </style>
