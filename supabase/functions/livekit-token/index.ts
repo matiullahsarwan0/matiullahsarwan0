@@ -81,7 +81,7 @@ Deno.serve(async (req: Request) => {
 
   const token = new AccessToken(apiKey, apiSecret, {
     identity: authData.user.id,
-    ttl: "10m",
+    ttl: "6h",
   });
   token.addGrant({
     roomJoin: true,
