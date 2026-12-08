@@ -20,44 +20,44 @@ $("addQuestion").onclick=async()=>{if(role!=="admin")return say("یوازې مد
 async function start(exam){
   if(role!=="student")return say("دا برخه یوازې د زده‌کوونکو لپاره ده.");
   if(exam.scheduled_at&&Date.now()<new Date(exam.scheduled_at).getTime())return say("دا امتحان لا نه دی پیل شوی. د ټاکلي وخت انتظار وکړئ.");
-  let localStream=null,cameraMessage="کمره فعاله نه ده؛ خو امتحان مو پیل کېدای شي.";
-  try{
-    if(navigator.mediaDevices?.getUserMedia){
-      localStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
-      cameraMessage="کمره فعاله ده؛ مدیر کولای شي ژوندۍ ویډیو وویني.";
-    }
-  }catch(e){
-    localStream=null;
-    cameraMessage="تاسو د کمرې اجازه ورنه کړه؛ امتحان مو بې له کمرې روان دی.";
-  }
-  const stopLocal=()=>{if(localStream){localStream.getTracks().forEach(track=>track.stop());localStream=null;}};
   const {data:sessionData,error:sessionError}=await db.functions.invoke("start-exam",{body:{exam_id:exam.id}});
-  if(sessionError){stopLocal();return say(await showFunctionError(sessionError));}
-  if(sessionData?.error){stopLocal();return say(sessionData.error);}
-  if(!sessionData?.questions?.length){stopLocal();return say("پوښتنې نشته");}
-  if(localStream&&sessionData.room_name&&window.LivekitClient){
-    try{
-      const {data:liveData,error:liveError}=await db.functions.invoke("livekit-token",{body:{roomName:sessionData.room_name}});
-      if(liveError||liveData?.error||!liveData?.token||!liveData?.serverUrl)throw new Error(liveData?.error||"د کمرې د نښلولو اجازه ترلاسه نه شوه.");
-      const room=new LivekitClient.Room({adaptiveStream:true,dynacast:true});
-      await room.connect(liveData.serverUrl,liveData.token);
-      await room.localParticipant.publishTrack(localStream.getVideoTracks()[0],{source:LivekitClient.Track.Source.Camera,name:"exam-camera"});
-      studentLiveRoom=room;stream=localStream;
-    }catch(e){
-      try{if(studentLiveRoom)await studentLiveRoom.disconnect();}catch{}
-      studentLiveRoom=null;stopLocal();
-      cameraMessage="کمره ونښلېده نه؛ امتحان مو بې له کمرې روان دی.";
-    }
-  }else if(localStream&&!window.LivekitClient){
-    stopLocal();cameraMessage="د کمرې خدمت اوس نه دی چمتو؛ امتحان مو بې له کمرې روان دی.";
-  }
-  current={...exam,questions:sessionData.questions,serverStartedAt:sessionData.started_at,durationMinutes:sessionData.duration_minutes};
+  if(sessionError)return say(await showFunctionError(sessionError));
+  if(sessionData?.error)return say(sessionData.error);
+  if(!sessionData?.questions?.length)return say("پوښتنې نشته");
+  current={...exam,questions:sessionData.questions,serverStartedAt:sessionData.started_at,durationMinutes:sessionData.duration_minutes,roomName:sessionData.room_name};
   const answerKey="sarwan_exam_answers_"+user.id+"_"+exam.id;
   try{answers=JSON.parse(localStorage.getItem(answerKey)||"{}");}catch{answers={};}
-  submitting=false;$("taking").classList.remove("hidden");$("cam").srcObject=stream||null;$("cam").classList.toggle("hidden",!stream);$("cameraNotice").textContent=cameraMessage;$("questions").innerHTML="";
+  submitting=false;$("taking").classList.remove("hidden");$("cam").srcObject=null;$("cam").classList.add("hidden");
+  $("cameraNotice").textContent="کمره اختیاري ده. امتحان بې له کمرې پیل شوی؛ که غواړئ، د کمرې تڼۍ کېکاږئ.";
+  $("enableCamera").classList.remove("hidden");$("enableCamera").disabled=false;
+  $("questions").innerHTML="";
   sessionData.questions.forEach((q,i)=>{const d=document.createElement("div");d.className="item";const b=document.createElement("b");b.textContent=(i+1)+". "+q.question_text;d.append(b);q.options.forEach((o,j)=>{const l=document.createElement("label"),r=document.createElement("input");r.type="radio";r.name="q"+q.id;r.value=j;r.style.width="auto";r.checked=Number(answers[q.id])===j;r.onchange=()=>{answers[q.id]=j;try{localStorage.setItem(answerKey,JSON.stringify(answers));}catch{}};l.append(r,document.createTextNode(" "+o));d.append(l)});$("questions").append(d)});
   left=Math.max(0,Math.ceil((new Date(current.serverStartedAt).getTime()+(current.durationMinutes||30)*60000-Date.now())/1000));clock();if(interval)clearInterval(interval);interval=setInterval(()=>{left=Math.max(0,Math.ceil((new Date(current.serverStartedAt).getTime()+(current.durationMinutes||30)*60000-Date.now())/1000));clock();if(left<=0)finish()},1000);
 }
+async function enableCamera(){
+  if(!current||role!=="student")return;
+  const button=$("enableCamera");button.disabled=true;
+  let localStream=null;
+  try{
+    if(!navigator.mediaDevices?.getUserMedia)throw new Error("دا براوزر د کمرې اجازه نه شي ورکولای.");
+    localStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
+    if(!window.LivekitClient)throw new Error("د ژوندۍ کمرې خدمت نه دی پورته شوی.");
+    const {data,error}=await db.functions.invoke("livekit-token",{body:{roomName:current.roomName}});
+    if(error||data?.error||!data?.token||!data?.serverUrl)throw new Error(data?.error||"د کمرې د نښلولو اجازه ترلاسه نه شوه.");
+    const room=new LivekitClient.Room({adaptiveStream:true,dynacast:true});
+    await room.connect(data.serverUrl,data.token);
+    await room.localParticipant.publishTrack(localStream.getVideoTracks()[0],{source:LivekitClient.Track.Source.Camera,name:"exam-camera"});
+    studentLiveRoom=room;stream=localStream;$("cam").srcObject=localStream;$("cam").classList.remove("hidden");
+    $("cameraNotice").textContent="کمره فعاله ده؛ مدیر کولای شي ژوندۍ ویډیو وویني.";
+    button.classList.add("hidden");
+  }catch(e){
+    if(studentLiveRoom){try{await studentLiveRoom.disconnect()}catch{}studentLiveRoom=null;}
+    if(localStream)localStream.getTracks().forEach(t=>t.stop());
+    button.disabled=false;
+    $("cameraNotice").textContent="کمره فعاله نه شوه؛ امتحان مو بې له کمرې روان دی. "+(e?.message||"");
+  }
+}
+$("enableCamera").onclick=enableCamera;
 function clock(){$("clock").textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0")}
 function stopCam(){if(studentLiveRoom){try{studentLiveRoom.disconnect()}catch{}studentLiveRoom=null}if(stream){stream.getTracks().forEach(x=>x.stop());stream=null}$("cam").classList.add("hidden")}
 if($("camOff"))$("camOff").onclick=stopCam;$("finish").onclick=finish;
