@@ -278,7 +278,18 @@ async function enableCamera(){
     cameraStep="له سرور څخه د کمرې اجازه اخیستل";
     if(!current.roomName)throw new Error("د امتحان د کمرې Room ID نشته؛ امتحان بیا پیل کړئ.");
     const {data,error}=await db.functions.invoke("livekit-token",{body:{roomName:current.roomName}});
-    if(error||data?.error||!data?.token||!data?.serverUrl)throw new Error(data?.error||"د کمرې د نښلولو اجازه ترلاسه نه شوه.");
+    if(error){
+      let serverMessage="";
+      try{
+        const response=error.context;
+        if(response&&typeof response.json==="function"){
+          const payload=await response.clone().json();
+          serverMessage=payload?.error||payload?.message||"";
+        }
+      }catch{}
+      throw new Error(serverMessage||error.message||"د سرور ځواب ترلاسه نه شو؛ بیا هڅه وکړئ.");
+    }
+    if(data?.error||!data?.token||!data?.serverUrl)throw new Error(data?.error||"د کمرې د نښلولو اجازه ترلاسه نه شوه.");
     room=new LivekitClient.Room({adaptiveStream:true,dynacast:true});
     studentLiveRoom=room;
     room.on(LivekitClient.RoomEvent.Reconnecting,()=>{$("cameraNotice").textContent="د کمرې اړیکه کمزورې شوې؛ بېرته نښلېږي...";});
