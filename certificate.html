@@ -46,44 +46,45 @@ body{margin:0;background:#edf1f7;color:#102b50;font-family:Georgia,"Noto Naskh A
 @media(max-width:800px){.certificate{padding:22px 18px;min-height:0}.main-grid{grid-template-columns:1fr}.medal{display:none}.main-grid .qrpanel{grid-column:1}.lower{grid-template-columns:1fr 1fr}.datebox{grid-column:1/-1}.motto{font-size:11px;padding:9px}.crest{height:80px}.crest .book{font-size:40px}.lower{grid-template-columns:1fr 1fr;gap:10px}.qrpanel{grid-column:1/-1;grid-row:1}.signature{min-width:0}.details{font-size:15px}.seal{width:100px;height:100px;font-size:10px}.father{font-size:19px}.passed{font-size:18px}.course{font-size:24px}.message{font-size:17px}}
 @media print{
  @page{size:A4 landscape;margin:0}
- html,body{width:297mm;height:210mm;margin:0!important;padding:0!important;background:#fff!important}
- body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ html,body{width:297mm!important;height:210mm!important;margin:0!important;padding:0!important;background:#fff!important}
+ body{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
  .toolbar,#loading,#error{display:none!important}
- .certificate{display:block!important;position:relative!important;width:297mm!important;height:210mm!important;min-height:210mm!important;max-height:210mm!important;margin:0!important;padding:8mm 9mm!important;border:3mm solid #c99a28!important;outline:1mm solid #102e55!important;outline-offset:-5mm!important;box-shadow:none!important;overflow:hidden!important;break-after:avoid!important;break-inside:avoid!important;page-break-after:avoid!important}
- .certificate:before{inset:3mm;border-width:1mm}
- .certificate:after{opacity:1}
- .inner{height:100%;display:flex;flex-direction:column;justify-content:space-between}
- .motto{flex:0 0 auto;padding:3mm 6mm;font-size:12pt;border-bottom-width:2mm}
- .crest{height:18mm;width:32mm;margin:0 auto}
- .crest .stars{font-size:10pt}.crest .laurel{font-size:14pt}.crest .book{font-size:27pt}
- .academy{font-size:25pt;margin:0 0 1mm}
- .ribbon{font-size:22pt;padding:1mm 12mm;margin:0 auto 1mm}
- .main-grid{display:grid!important;grid-template-columns:38mm minmax(0,1fr) 42mm!important;gap:4mm;align-items:center;flex:1 1 auto;min-height:0}
- .main-center{min-width:0}
- .medal{display:flex!important;width:36mm;height:44mm;margin:0 auto;font-size:12pt}
- .medal span{font-size:20pt}
- .main-grid .qrpanel{display:block!important;grid-column:auto!important;grid-row:auto!important;justify-self:center;width:39mm;padding:2mm;border-width:1mm}
- .qrlabel{font-size:10pt}
- #qr{width:29mm!important;height:29mm!important}
- .reg{max-width:100%;margin:2mm auto 0;padding:1mm 2mm;font-size:10pt;letter-spacing:0;border-width:1mm}
- .reg small{font-size:7pt;letter-spacing:0}
- .intro{font-size:15pt;margin:1mm 0}
- .student{font-size:34pt;max-width:100%;margin:1mm auto;padding:1mm 3mm;border-width:1mm}
- .father{font-size:15pt;margin:1mm 0}
- .passed{font-size:14pt;margin:1mm 0}
- .course{font-size:19pt;margin:1mm auto;padding:1mm 8mm;border-width:1mm}
- .score{font-size:15pt;margin:1mm auto}
- .message{font-size:12pt;margin:1mm auto}
- .lower{display:grid!important;grid-template-columns:1.15fr .8fr 1fr!important;gap:5mm;align-items:end;margin:1mm 0 0;flex:0 0 auto}
- .details{font-size:11pt;line-height:1.55}
- .datebox{grid-column:auto!important;font-size:12pt;padding:2mm}
- .datebox b{font-size:17pt;margin-top:1mm}
- .lower .seal{width:25mm;height:25mm;margin:2mm auto 0;font-size:7pt;border-width:1mm}
- .signature{display:block!important;justify-self:center;min-width:0}
- .signature img{width:42mm;height:17mm}
- .manager{font-size:15pt}.role{font-size:11pt}
- .sigline{margin-bottom:1mm}
- .foot{font-size:7pt;margin:1mm 0 0}
+ #certificate{display:block!important;position:relative!important;width:297mm!important;height:210mm!important;min-height:210mm!important;max-height:210mm!important;margin:0!important;padding:0!important;border:3mm solid #c99a28!important;outline:1mm solid #102e55!important;outline-offset:-5mm!important;box-shadow:none!important;overflow:hidden!important;break-after:avoid!important;page-break-after:avoid!important}
+ #certificate:before{content:"";position:absolute;inset:3mm;border:1mm solid #102e55;z-index:0}
+ #certificate:after{opacity:1}
+ #certificate .corner{display:block!important;width:30mm;height:30mm;border-width:2mm}
+ #certificate .inner{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important;display:block!important}
+ .motto{position:absolute!important;left:0;right:0;top:0;height:7%!important;padding:2mm 7mm!important;font-size:12pt!important}
+ .crest{position:absolute!important;top:7%;left:43%;width:14%;height:11%!important;margin:0!important}
+ .crest .stars{font-size:10pt}.crest .laurel{font-size:14pt}.crest .book{font-size:26pt}
+ .academy{position:absolute!important;top:18%;left:10%;right:10%;font-size:25pt!important;margin:0!important;text-align:center}
+ .ribbon{position:absolute!important;top:25%;left:27%;width:46%;max-width:none!important;margin:0!important;padding:1mm 4mm!important;font-size:22pt!important}
+ .main-grid{position:absolute!important;left:3%;right:3%;top:32%;height:47%!important;display:grid!important;grid-template-columns:17% 65% 18%!important;gap:0!important;align-items:center!important}
+ .medal{display:flex!important;width:38mm!important;height:45mm!important;margin:auto!important;font-size:11pt!important}
+ .medal span{font-size:20pt!important}
+ .main-center{min-width:0!important;text-align:center!important}
+ .intro{font-size:15pt!important;margin:0 0 1mm!important}
+ .student{font-size:31pt!important;max-width:100%!important;margin:1mm auto!important;padding:1mm 2mm!important}
+ .father{font-size:15pt!important;margin:1mm 0!important}
+ .passed{font-size:13pt!important;margin:1mm 0!important}
+ .course{font-size:19pt!important;margin:1mm auto!important;padding:1mm 8mm!important}
+ .score{font-size:14pt!important;margin:1mm auto!important}
+ .message{font-size:11pt!important;margin:1mm auto!important}
+ .main-grid .qrpanel{display:block!important;position:relative!important;justify-self:center!important;width:39mm!important;padding:2mm!important;border:1mm double #12365e!important}
+ .qrlabel{font-size:10pt!important}
+ #qr{display:block!important;width:29mm!important;height:29mm!important}
+ .reg{display:block!important;width:100%!important;max-width:100%!important;margin:2mm auto 0!important;padding:1mm!important;font-size:9pt!important;letter-spacing:0!important}
+ .reg small{font-size:7pt!important;letter-spacing:0!important}
+ .lower{position:absolute!important;left:7%;right:7%;bottom:1.5%;height:18%!important;display:grid!important;grid-template-columns:1.15fr .8fr 1fr!important;gap:5mm!important;align-items:end!important;margin:0!important}
+ .details{font-size:10pt!important;line-height:1.5!important}
+ .datebox{font-size:11pt!important;padding:1mm!important}
+ .datebox b{font-size:15pt!important;margin-top:1mm!important}
+ .lower .seal{display:flex!important;width:24mm!important;height:24mm!important;margin:1mm auto 0!important;font-size:7pt!important;border-width:1mm!important}
+ .signature{display:block!important;justify-self:center!important;min-width:0!important;text-align:center!important}
+ .signature img{display:block!important;width:42mm!important;height:17mm!important;object-fit:contain!important;margin:0 auto -1mm!important}
+ .sigline{display:block!important;margin-bottom:1mm!important}
+ .manager{font-size:14pt!important}.role{font-size:10pt!important}
+ .foot{display:none!important}
 }
 </style>
 </head>
@@ -113,7 +114,7 @@ body{margin:0;background:#edf1f7;color:#102b50;font-family:Georgia,"Noto Naskh A
 <div class="lower">
 <div class="details"><div>Student Name: <b id="detailName">—</b></div><div>Father's Name: <b id="detailFather">—</b></div><div>Course Name: <b id="detailCourse">—</b></div></div>
 <div class="datebox">Issue Date:<b id="issueDate">—</b><div class="seal">SARWAN EDUCATION<br>ACADEMY<br>✦ OFFICIAL SEAL ✦</div></div>
-<div class="signature"><img alt="Manager signature" src="data:image/png;base64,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"><div class="sigline"></div><div class="manager">Matiullah Sarwan</div><div class="role">Manager</div></div>
+<div class="signature"><img alt="Manager signature" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEUAAABKCAYAAADt25n8AAAJQ0lEQVR4nNWce4zdRRXHP7ugC7RhaXGh1QWBFEjKo1tiUYlKqVJIKCBUbIKIEHmXXXbrmxpoc0WunR5Ka9ggAQLWEEw+ECoSnmX0lIFoVZdaSlqtQqoWLn8cWb6m507v9/M/B534ZvczO83c+bM"><div class="sigline"></div><div class="manager">Matiullah Sarwan</div><div class="role">Manager</div></div>
 </div>
 <div class="foot">This certificate is officially verifiable through its unique registration number and QR code.</div>
 </div></section>
