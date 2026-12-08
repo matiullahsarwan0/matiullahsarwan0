@@ -34,6 +34,29 @@ button{min-height:42px;padding:10px 18px;border-radius:10px;white-space:normal}
 .public-verify button{min-height:48px}
 pre{max-width:100%;overflow:auto}
 table{width:100%;border-collapse:collapse}
+/* Desktop and laptop refinements */
+@media(min-width:1024px){
+ main{width:min(100% - 56px,1440px);max-width:1440px;margin:30px auto}
+ header{padding:20px clamp(28px,5vw,80px)}
+ header h1{font-size:clamp(24px,1.8vw,30px)}
+ #stats{grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}
+ #stats .card{min-height:122px;padding:22px}
+ .tabs{position:relative;gap:10px;margin:18px 0 20px}
+ .tabs button{flex:0 0 auto;min-width:120px;padding:12px 20px}
+ #pane-exams,#pane-create,#pane-import,#pane-results,#pane-live,#pane-students{min-width:0}
+ #pane-create .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+ #pane-create .item{padding:24px}
+ #pane-live .camera-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .camera-card video{max-height:300px}
+ .item{padding:16px 18px}
+ table{display:block;max-width:100%;overflow-x:auto;white-space:nowrap}
+}
+@media(min-width:1280px){
+ main{width:min(100% - 80px,1500px);max-width:1500px}
+ .grid{gap:22px}
+ .hero,.card,.public-verify{padding:28px}
+ #stats .card{min-height:132px}
+}
 @media(min-width:1500px){
  main{width:min(100% - 64px,1440px);max-width:1440px}
  .grid{gap:22px}
