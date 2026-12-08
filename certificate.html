@@ -104,6 +104,35 @@ body{margin:0;background:#edf1f7;color:#102b50;font-family:Georgia,"Noto Naskh A
  .qrpanel{break-inside:avoid!important;page-break-inside:avoid!important}
 }
 
+
+/* Final certificate layout: fill the page and keep the verification block visible */
+.certificate{min-height:980px;padding:28px 38px 22px;display:none}
+.certificate[style*="display: block"]{display:block}
+.certificate .inner{min-height:920px;display:flex;flex-direction:column}
+.certificate .main-grid{flex:1;align-items:center}
+.certificate .lower{margin-top:auto;min-height:170px;align-items:center}
+.certificate .foot{margin-top:14px;min-height:42px;display:flex;align-items:center;justify-content:center}
+.certificate .qrpanel{min-width:190px}
+.certificate #qr{width:160px;height:160px;object-fit:contain;background:#fff}
+.certificate .verify-address{font-size:10px}
+@media(max-width:800px){
+ .certificate{min-height:0;padding:22px 16px}
+ .certificate .inner{min-height:0}
+ .certificate .main-grid{flex:initial}
+ .certificate .lower{margin-top:16px;min-height:0}
+ .certificate .foot{margin-top:16px}
+}
+@media print{
+ @page{size:A4 landscape;margin:0}
+ #certificate{width:297mm!important;height:210mm!important;min-height:210mm!important;max-height:210mm!important;padding:5mm!important;overflow:hidden!important}
+ #certificate .inner{height:100%!important;min-height:0!important;display:grid!important;grid-template-columns:100%!important;grid-template-rows:6% 9% 7% 8% 42% 23% 5%!important;gap:0!important}
+ #certificate .main-grid{grid-row:5!important;flex:initial!important}
+ #certificate .lower{grid-row:6!important;margin:0!important;min-height:0!important}
+ #certificate .foot{grid-row:7!important;display:flex!important;min-height:0!important;height:100%!important;margin:0!important;padding:1mm 3mm!important;font-size:7pt!important}
+ #certificate .qrpanel{min-width:0!important}
+ #certificate #qr{width:29mm!important;height:29mm!important}
+ #certificate .verify-address{font-size:5.5pt!important}
+}
 </style>
 </head>
 <body>
@@ -141,22 +170,45 @@ const $=id=>document.getElementById(id);
 async function makeCertificateQR(url){
  const img=$("qr");
  img.alt="Unique certificate verification QR code";
- const waitForImage=()=>new Promise((resolve,reject)=>{
-  if(img.complete&&img.naturalWidth>0)return resolve();
-  img.onload=()=>resolve();img.onerror=()=>reject(new Error("QR image failed"));
- });
- if(window.QRCode&&typeof window.QRCode.toDataURL==="function"){
-  try{img.src=await window.QRCode.toDataURL(url,{width:480,margin:4,errorCorrectionLevel:"H"});await waitForImage();return;}catch(e){}
+ img.removeAttribute("src");
+ async function loadLibrary(){
+  if(window.QRCode&&typeof window.QRCode.toDataURL==="function")return true;
+  for(const src of [
+   "https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js",
+   "https://unpkg.com/qrcode@1.5.4/build/qrcode.min.js"
+  ]){
+   try{
+    await new Promise((resolve,reject)=>{
+     const script=document.createElement("script");script.src=src;
+     script.onload=resolve;script.onerror=reject;document.head.appendChild(script);
+    });
+    if(window.QRCode&&typeof window.QRCode.toDataURL==="function")return true;
+   }catch(e){}
+  }
+  return false;
+ }
+ if(await loadLibrary()){
+  try{
+   const dataUrl=await window.QRCode.toDataURL(url,{width:600,margin:5,errorCorrectionLevel:"H",color:{dark:"#071d38",light:"#ffffff"}});
+   img.src=dataUrl;
+   if(typeof img.decode==="function")await img.decode();
+   else await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;});
+   if(img.naturalWidth>0)return;
+  }catch(e){img.removeAttribute("src");}
  }
  const encoded=encodeURIComponent(url);
- const providers=[
-  "https://api.qrserver.com/v1/create-qr-code/?size=480x480&margin=20&format=png&data="+encoded,
-  "https://quickchart.io/qr?text="+encoded+"&size=480&margin=4&ecLevel=H"
- ];
- for(const src of providers){
-  try{img.src=src;await waitForImage();return;}catch(e){img.removeAttribute("src");}
+ for(const src of [
+  "https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=24&format=png&data="+encoded,
+  "https://quickchart.io/qr?text="+encoded+"&size=600&margin=5&ecLevel=H"
+ ]){
+  try{
+   await new Promise((resolve,reject)=>{
+    img.onload=resolve;img.onerror=reject;img.src=src;
+   });
+   if(img.naturalWidth>0)return;
+  }catch(e){img.removeAttribute("src");}
  }
- throw new Error("QR Code جوړ نه شو. انټرنېټ فعال کړئ او پاڼه بیا پرانیزئ.");
+ throw new Error("ځانګړی QR کوډ جوړ نه شو. انټرنېټ فعال کړئ او بیا هڅه وکړئ.");
 }
 async function loadCertificate(){
  const cfg=window.SARWAN_CONFIG||{};
