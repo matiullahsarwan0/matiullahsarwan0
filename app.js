@@ -3,8 +3,65 @@ const tr={ps:{welcome:"ښه راغلاست!",intro:"د آنلاین امتحان
 const t=k=>tr[lang][k]||k;function say(s){$("message").textContent=s;$("message").classList.remove("hidden");}
 function translate(){document.body.classList.toggle("en",lang==="en");document.documentElement.dir=lang==="en"?"ltr":"rtl";document.documentElement.lang=lang;const m={welcome:"welcome",intro:"intro",login:"login",registerTitle:"register",dashTitle:"dashboard",examsTab:"exams",createTab:"create",resultsTab:"results",available:"available",myResults:"results",finish:"finish",logout:"logout"};Object.entries(m).forEach(([id,k])=>{if($(id))$(id).textContent=t(k)});}
 $("lang").onchange=e=>{lang=e.target.value;translate()};
-function showTab(tab){["exams","create","results","students","live"].forEach(x=>{$("pane-"+x).classList.toggle("hidden",x!==tab);document.querySelector('[data-tab="'+x+'"]').classList.toggle("active",x===tab)});}
+function showTab(tab){["exams","create","import","results","students","live"].forEach(x=>{if($("pane-"+x))$("pane-"+x).classList.toggle("hidden",x!==tab);const b=document.querySelector('[data-tab="'+x+'"]');if(b)b.classList.toggle("active",x===tab)});}
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+
+let importedQuestions=[];
+function parseImportedQuestions(raw){
+ const blocks=raw.replace(/\r/g,"").split(/\n\s*\n+/).map(x=>x.trim()).filter(Boolean);
+ const out=[];
+ for(let block of blocks){
+  const lines=block.split("\n").map(x=>x.trim()).filter(Boolean);
+  const q={question_text:"",options:["","","",""],correct_index:null,marks:1};
+  let current="";
+  for(const line of lines){
+   let m;
+   if((m=line.match(/^(?:پوښتنه|سوال|Question|Q\s*\d*)\s*[:：.)-]?\s*(.*)$/i))){q.question_text=m[1].trim();current="question";continue;}
+   if((m=line.match(/^(?:الف|ا|أ|A)\s*[.)、:：-]\s*(.*)$/i))){q.options[0]=m[1].trim();current="";continue;}
+   if((m=line.match(/^(?:ب|B)\s*[.)、:：-]\s*(.*)$/i))){q.options[1]=m[1].trim();current="";continue;}
+   if((m=line.match(/^(?:ج|C)\s*[.)、:：-]\s*(.*)$/i))){q.options[2]=m[1].trim();current="";continue;}
+   if((m=line.match(/^(?:د|D)\s*[.)、:：-]\s*(.*)$/i))){q.options[3]=m[1].trim();current="";continue;}
+   if((m=line.match(/^(?:سم\s*ځواب|صحیح\s*جواب|Correct(?:\s*Answer)?)\s*[:：-]\s*(.*)$/i))){const v=m[1].trim().toUpperCase();const idx={"الف":0,"ا":0,"أ":0,"A":0,"ب":1,"B":1,"ج":2,"C":2,"د":3,"D":3}[v]??({"1":0,"2":1,"3":2,"4":3}[v]);q.correct_index=idx??null;current="";continue;}
+   if((m=line.match(/^(?:نمرې|نمره|Marks?|Points?)\s*[:：-]\s*(\d+)\s*$/i))){q.marks=Number(m[1]);current="";continue;}
+   if(!q.question_text){q.question_text=line;current="question";}
+   else if(current==="question")q.question_text+="\n"+line;
+  }
+  out.push(q);
+ }
+ return out;
+}
+function previewImported(){
+ const raw=$("bulkQuestions").value.trim();
+ if(!raw)return say("لومړی پوښتنې او ځوابونه په خانه کې ولیکئ یا کاپي کړئ.");
+ importedQuestions=parseImportedQuestions(raw);
+ const errors=[];
+ importedQuestions.forEach((q,i)=>{
+  if(!q.question_text)errors.push((i+1)+": پوښتنه نشته");
+  if(q.options.some(x=>!x))errors.push((i+1)+": څلور انتخابونه بشپړ نه دي");
+  if(!Number.isInteger(q.correct_index)||q.correct_index<0||q.correct_index>3)errors.push((i+1)+": سم ځواب په الف، ب، ج یا د وټاکئ");
+  if(!Number.isInteger(q.marks)||q.marks<1||q.marks>1000)errors.push((i+1)+": نمرې باید له ۱ تر ۱۰۰۰ وي");
+ });
+ const box=$("bulkPreview");box.innerHTML="";
+ if(errors.length){const p=document.createElement("p");p.className="notice";p.textContent="د واردولو مخکې دا ستونزې اصلاح کړئ:\n"+errors.join("\n");box.append(p);$("bulkImport").disabled=true;return;}
+ importedQuestions.forEach((q,i)=>{const d=document.createElement("div");d.className="item";const b=document.createElement("b");b.textContent=(i+1)+". "+q.question_text+" — "+q.marks+" نمرې";d.append(b);q.options.forEach((o,j)=>{const p=document.createElement("div");p.textContent=["الف","ب","ج","د"][j]+": "+o+(q.correct_index===j?" ✓":"");d.append(p)});box.append(d)});
+ const p=document.createElement("p");p.className="notice";p.textContent="ټولې "+importedQuestions.length+" پوښتنې سمې وپېژندل شوې. اوس یې ټاکلي امتحان ته واردولی شئ.";box.prepend(p);$("bulkImport").disabled=false;
+}
+$("previewBulk").onclick=previewImported;
+$("bulkImport").onclick=async()=>{
+ if(role!=="admin")return say("یوازې مدیر پوښتنې واردولی شي.");
+ if(!importedQuestions.length)return previewImported();
+ const exam_id=$("bulkExamChoice").value;if(!exam_id)return say("لومړی امتحان وټاکئ.");
+ $("bulkImport").disabled=true;
+ const rows=importedQuestions.map(q=>({exam_id,question_text:q.question_text,options:q.options,marks:q.marks}));
+ const {data,error}=await db.from("questions").insert(rows).select("id");
+ if(error){$("bulkImport").disabled=false;return say("پوښتنې ثبت نه شوې: "+error.message);}
+ const answerRows=data.map((q,i)=>({question_id:q.id,correct_index:importedQuestions[i].correct_index}));
+ const {error:answerError}=await db.from("question_answers").insert(answerRows);
+ if(answerError){await db.from("questions").delete().in("id",data.map(q=>q.id));$("bulkImport").disabled=false;return say("سم ځوابونه ثبت نه شول؛ پوښتنې بېرته پاکې شوې: "+answerError.message);}
+ const count=rows.length;importedQuestions=[];$("bulkQuestions").value="";$("bulkPreview").innerHTML="";$("bulkImport").disabled=true;
+ say(count+" پوښتنې په بریالیتوب ټاکلي امتحان ته وارد شوې.");
+};
+
 async function init(){translate();const notice=$("configNotice");if(!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY||cfg.SUPABASE_URL.includes("YOUR_")){if(notice)notice.textContent="config.js فایل نه لوستل کېږي یا Supabase URL/Publishable Key نشته. فایل او د Pages تازه کېدل وګورئ.";return;}if(!window.supabase||typeof window.supabase.createClient!=="function"){if(notice)notice.textContent="Supabase کتابتون نه دی پورته شوی. انټرنېټ یا CDN ستونزه ده؛ پاڼه په بل انټرنېټ بیا خلاصه کړئ.";return;}try{db=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);if(notice)notice.classList.add("hidden");const {data:{session},error}=await db.auth.getSession();if(error)throw error;if(session)await enter(session.user);db.auth.onAuthStateChange((e,s)=>{if(s)enter(s.user);else leave()});}catch(err){if(notice){notice.textContent="د ډیټابیس د نښلولو خطا: "+(err.message||String(err));notice.classList.remove("hidden");}}}
 $("login").onclick=async()=>{if(!db)return say("Supabase تنظیم نه دی.");const {error}=await db.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error)say(error.message)};
 async function showFunctionError(error){let message=error?.message||"د سرور تېروتنه";try{const response=error?.context;if(response?.clone){const body=await response.clone().json();message=body.error||body.message||message;}}catch{}return message;}
