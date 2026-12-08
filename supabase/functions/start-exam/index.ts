@@ -45,7 +45,7 @@ Deno.serve(async (req: Request) => {
   if (exam.scheduled_at && Date.now() < new Date(exam.scheduled_at).getTime()) return json({ error: "د امتحان ټاکلی وخت لا نه دی رسېدلی." }, 403);
 
   const { data: questions, error: questionsError } = await admin.from("questions")
-    .select("id,question_text,options").eq("exam_id", examId);
+    .select("id,question_text,options,marks").eq("exam_id", examId);
   if (questionsError) return json({ error: "د امتحان پوښتنې ونه لوستل شوې: " + questionsError.message }, 500);
   if (!questions?.length) return json({ error: "په دې امتحان کې پوښتنې نشته." }, 404);
 
