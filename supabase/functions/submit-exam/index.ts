@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const cors = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": "https://sarwanacademy.github.io",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
@@ -66,7 +66,7 @@ Deno.serve(async (req: Request) => {
   if (session.submitted_at) return json({ error: "دا امتحان مخکې سپارل شوی دی." }, 409);
 
   const { data: exam, error: examError } = await admin
-    .from("exams").select("duration_minutes").eq("id", examId).maybeSingle();
+    .from("exams").select("duration_minutes,title,subject").eq("id", examId).maybeSingle();
   if (examError || !exam) return json({ error: "د امتحان موده ونه لوستل شوه." }, 500);
   const startedAtMs = new Date(session.started_at).getTime();
   const deadlineMs = startedAtMs + (Number(exam.duration_minutes) || 30) * 60_000;
@@ -99,14 +99,14 @@ Deno.serve(async (req: Request) => {
     if (Number.isInteger(submitted) && submitted === key.correct_index) score += marksByQuestion.get(key.question_id) || 1;
   }
 
-  const { error: saveError } = await admin.from("attempts").insert({
+  const { data: savedAttempt, error: saveError } = await admin.from("attempts").insert({
     exam_id: examId,
     student_id: authData.user.id,
     score,
     total,
     answers,
-  });
-  if (saveError) {
+  }).select("id").single();
+  if (saveError || !savedAttempt?.id) {
     if (saveError.code === "23505") {
       return json({ error: "تاسو دا امتحان مخکې ورکړی دی؛ بیا یې نشئ ورکولی." }, 409);
     }
@@ -118,5 +118,28 @@ Deno.serve(async (req: Request) => {
     .eq("exam_id", examId).eq("student_id", authData.user.id);
   if (sessionUpdateError) return json({ error: "نمرې ثبت شوې، خو د امتحان حالت تازه نه شو؛ له مدیر سره اړیکه ونیسئ." }, 500);
 
-  return json({ success: true });
+  let certificateNo: string | null = null;
+  let certificateError: string | null = null;
+  const percentage = total > 0 ? (score / total) * 100 : 0;
+  if (percentage > 75) {
+    const { data: profile } = await admin.from("profiles")
+      .select("full_name,father_name").eq("id", authData.user.id).maybeSingle();
+    const registrationNo = `SEA-${new Date().getUTCFullYear()}-${crypto.randomUUID().replaceAll("-", "").slice(0, 14).toUpperCase()}`;
+    const { error: certError } = await admin.from("certificates").insert({
+      registration_no: registrationNo,
+      student_id: authData.user.id,
+      exam_id: examId,
+      attempt_id: savedAttempt.id,
+      student_name: profile?.full_name || authData.user.user_metadata?.full_name || authData.user.email || "Student",
+      father_name: profile?.father_name || "",
+      course_name: exam.subject || exam.title,
+      score,
+      total,
+      percentage: Math.round(percentage * 100) / 100,
+    });
+    if (certError) certificateError = certError.message;
+    else certificateNo = registrationNo;
+  }
+
+  return json({ success: true, certificate_no: certificateNo, certificate_error: certificateError });
 });
