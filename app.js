@@ -78,21 +78,78 @@ const uiDari={
 };
 Object.assign(uiText,{"د سرتیفیکټ تصدیق":"Certificate Verification","د سرتیفیکټ آنلاین تصدیق":"Online Certificate Verification","هر څوک کولای شي د سرتیفیکټ د ثبت شمېره دلته ولیکي او د شاګرد نوم، د پلار نوم او د کورس معلومات په رسمي ډول تصدیق کړي. د اکاډمۍ حساب ته ننوتل اړین نه دي.":"Anyone can enter a certificate registration number here to officially verify the student's name, father's name, and course. No academy account is required.","سرتیفیکټ تصدیق کړه":"Verify Certificate","د شاګردانو حسابونه":"Student Accounts","حسابونه یوازې مدیر له ډشبورډ څخه جوړوي.":"Accounts can only be created by the administrator from the dashboard.","رول":"Role","امتحانونه":"Exams","پایلې":"Results","امنیت":"Security","شاګردان":"Students","د شاګردانو بشپړ نوم":"Student Full Name","د شاګرد ID، لکه 1001":"Student ID, e.g. 1001","د امتحان د پیل نېټه":"Exam Start Date","د امتحان د پیل مشخص وخت":"Exact Exam Start Time","د Word پوښتنې واردول":"Import Word Questions","ژوندۍ کمرې":"Live Cameras","د شاګردانو لېست":"Student List","د شاګردانو لېست پورته کېږي...":"Loading student list...","د شاګردانو لېست ونه لوستل شو: ":"Could not load student list: ","د شاګردانو لېست لوستل کېږي...":"Loading student list...","د امتحانونو ژوندۍ کمرې":"Live Exam Cameras","یوازې د روانو امتحانونو ژوندۍ ویډیوګانې. ویډیو نه ثبتېږي او نه ذخیره کېږي.":"Live video from active exams only. Video is not recorded or stored.","د فعالو امتحانونو انتظار...":"Waiting for active exams...","لېست لا نه دی پورته شوی.":"The list has not loaded yet.","کوم امتحان ته پوښتنې اضافه شي؟":"Which exam should receive the questions?","په Word کې متن کاپي او لاندې خانه کې یې پیسټ کړئ. هره پوښتنه په تشه کرښه جلا کړئ. د پوښتنې، څلورو انتخابونو، سم ځواب او نمرو لپاره لاندې بڼه وکاروئ.":"Copy the text from Word and paste it below. Separate each question with a blank line. Use the format below for the question, four options, correct answer, and marks.","یوازې د Word .docx فایل منل کېږي.":"Only Word .docx files are accepted.","د Word فایل ولوستل شو؛ پوښتنې وګورئ او بیا یې وارد کړئ.":"The Word file was read. Review the questions, then import them.","لومړی پوښتنې او ځوابونه په خانه کې ولیکئ یا کاپي کړئ.":"First type or paste the questions and answers into the box.","د واردولو مخکې دا ستونزې اصلاح کړئ:":"Fix these issues before importing:","ټولې پوښتنې سمې وپېژندل شوې. اوس یې ټاکلي امتحان ته واردولی شئ.":"All questions were recognized. You can now import them into the selected exam.","کمره اختیاري ده. که اجازه ورکړئ، مدیر به ژوندۍ ویډیو وویني؛ که اجازه ورنه کړئ، امتحان به عادي روان وي. ویډیو نه ثبتېږي او نه ذخیره کېږي.":"Camera access is optional. If allowed, the administrator can view the live video. The exam works normally without camera access. Video is not recorded or stored.","کمره فعاله کړه (اختیاري)":"Enable Camera (optional)","کمره به د امتحان تر پای پورې فعاله وي.":"The camera will remain active until the exam ends.","د امتحان نوم، د پیل نېټه او وخت ولیکئ.":"Enter the exam name, start date, and time.","لږ تر لږه یو شاګرد د دې امتحان لپاره وټاکئ.":"Select at least one student for this exam.","امتحان مو په بریالیتوب وسپاره. پایله به مدیر وګوري.":"Your exam was submitted successfully. The administrator will review the result.","د سرتیفیکټ د ثبت شمېره":"Certificate Registration Number","آنلاین تصدیق":"Online Verification","Title":"Title","Subject":"Subject","Duration (minutes)":"Duration (minutes)"});
 Object.assign(uiDari,{"د سرتیفیکټ تصدیق":"تأیید سرتیفیکیت","د سرتیفیکټ آنلاین تصدیق":"تأیید آنلاین سرتیفیکیت","هر څوک کولای شي د سرتیفیکټ د ثبت شمېره دلته ولیکي او د شاګرد نوم، د پلار نوم او د کورس معلومات په رسمي ډول تصدیق کړي. د اکاډمۍ حساب ته ننوتل اړین نه دي.":"همه می‌توانند شماره ثبت سرتیفیکیت را اینجا وارد کرده و نام شاگرد، نام پدر و معلومات کورس را به‌گونه رسمی تأیید کنند. ورود به حساب آکادمی لازم نیست.","سرتیفیکټ تصدیق کړه":"تأیید سرتیفیکیت","د شاګردانو حسابونه":"حساب‌های شاگردان","حسابونه یوازې مدیر له ډشبورډ څخه جوړوي.":"حساب‌ها تنها توسط مدیر از داشبورد ایجاد می‌شوند.","رول":"نقش","امتحانونه":"امتحان‌ها","پایلې":"نتایج","امنیت":"امنیت","شاګردان":"شاگردان","د شاګردانو بشپړ نوم":"نام کامل شاگرد","د شاګرد ID، لکه 1001":"شناسه شاگرد، مانند 1001","د امتحان د پیل نېټه":"تاریخ شروع امتحان","د امتحان د پیل مشخص وخت":"زمان دقیق شروع امتحان","د Word پوښتنې واردول":"وارد کردن پرسش‌های Word","ژوندۍ کمرې":"کمره‌های زنده","د شاګردانو لېست":"فهرست شاگردان","د شاګردانو لېست پورته کېږي...":"فهرست شاگردان در حال بارگذاری است...","د شاګردانو لېست ونه لوستل شو: ":"فهرست شاگردان بارگذاری نشد: ","د شاګردانو لېست لوستل کېږي...":"فهرست شاگردان در حال بارگذاری است...","د امتحانونو ژوندۍ کمرې":"کمره‌های زنده امتحان","یوازې د روانو امتحانونو ژوندۍ ویډیوګانې. ویډیو نه ثبتېږي او نه ذخیره کېږي.":"فقط تصویر زنده امتحان‌های فعال. ویدیو ضبط یا ذخیره نمی‌شود.","د فعالو امتحانونو انتظار...":"در انتظار امتحان‌های فعال...","لېست لا نه دی پورته شوی.":"فهرست هنوز بارگذاری نشده است.","کوم امتحان ته پوښتنې اضافه شي؟":"پرسش‌ها به کدام امتحان اضافه شوند؟","په Word کې متن کاپي او لاندې خانه کې یې پیسټ کړئ. هره پوښتنه په تشه کرښه جلا کړئ. د پوښتنې، څلورو انتخابونو، سم ځواب او نمرو لپاره لاندې بڼه وکاروئ.":"متن را از Word کاپی کرده و در خانه زیر درج کنید. هر پرسش را با یک خط خالی جدا سازید. برای پرسش، چهار گزینه، پاسخ درست و نمره از قالب زیر استفاده کنید.","یوازې د Word .docx فایل منل کېږي.":"فقط فایل Word با فرمت .docx پذیرفته می‌شود.","د Word فایل ولوستل شو؛ پوښتنې وګورئ او بیا یې وارد کړئ.":"فایل Word خوانده شد؛ پرسش‌ها را بررسی کرده و سپس وارد کنید.","لومړی پوښتنې او ځوابونه په خانه کې ولیکئ یا کاپي کړئ.":"نخست پرسش‌ها و پاسخ‌ها را در خانه بنویسید یا کاپی کنید.","د واردولو مخکې دا ستونزې اصلاح کړئ:":"پیش از وارد کردن، این موارد را اصلاح کنید:","ټولې پوښتنې سمې وپېژندل شوې. اوس یې ټاکلي امتحان ته واردولی شئ.":"همه پرسش‌ها شناسایی شدند. اکنون می‌توانید آن‌ها را به امتحان انتخاب‌شده وارد کنید.","کمره اختیاري ده. که اجازه ورکړئ، مدیر به ژوندۍ ویډیو وویني؛ که اجازه ورنه کړئ، امتحان به عادي روان وي. ویډیو نه ثبتېږي او نه ذخیره کېږي.":"استفاده از کمره اختیاری است. در صورت اجازه، مدیر تصویر زنده را می‌بیند؛ بدون اجازه نیز امتحان عادی ادامه می‌یابد. ویدیو ضبط یا ذخیره نمی‌شود.","کمره فعاله کړه (اختیاري)":"فعال‌سازی کمره (اختیاری)","کمره به د امتحان تر پای پورې فعاله وي.":"کمره تا پایان امتحان فعال می‌ماند.","د امتحان نوم، د پیل نېټه او وخت ولیکئ.":"نام، تاریخ و زمان شروع امتحان را وارد کنید.","لږ تر لږه یو شاګرد د دې امتحان لپاره وټاکئ.":"حداقل یک شاگرد را برای این امتحان انتخاب کنید.","امتحان مو په بریالیتوب وسپاره. پایله به مدیر وګوري.":"امتحان شما با موفقیت ارسال شد. مدیر نتیجه را بررسی خواهد کرد.","د سرتیفیکټ د ثبت شمېره":"شماره ثبت سرتیفیکیت","آنلاین تصدیق":"تأیید آنلاین","Title":"عنوان","Subject":"مضمون","Duration (minutes)":"مدت (دقیقه)"});
+const pageTranslations={
+"د سرتیفیکټ تصدیق":{en:"Certificate Verification",fa:"تأیید سرتیفیکیت"},
+"د سرتیفیکټ آنلاین تصدیق":{en:"Online Certificate Verification",fa:"تأیید آنلاین سرتیفیکیت"},
+"هر څوک کولای شي د سرتیفیکټ د ثبت شمېره دلته ولیکي او د شاګرد نوم، د پلار نوم او د کورس معلومات په رسمي ډول تصدیق کړي. د اکاډمۍ حساب ته ننوتل اړین نه دي.":{en:"Anyone can enter a certificate registration number here to officially verify the student's name, father's name, and course. No academy account is required.",fa:"همه می‌توانند شماره ثبت سرتیفیکیت را اینجا وارد کرده و نام شاگرد، نام پدر و معلومات کورس را به‌گونه رسمی تأیید کنند. ورود به حساب آکادمی لازم نیست."},
+"سرتیفیکټ تصدیق کړه":{en:"Verify Certificate",fa:"تأیید سرتیفیکیت"},
+"ښه راغلاست!":{en:"Welcome!",fa:"خوش آمدید!"},
+"د آنلاین امتحانونو او زده‌کوونکو د مدیریت مرکز":{en:"Online examination and student management center",fa:"مرکز مدیریت امتحان‌های آنلاین و شاگردان"},
+"د ډیټابیس د فعالولو لپاره config.js او schema.sql تنظیم کړئ.":{en:"Configure config.js and schema.sql to connect the database.",fa:"برای فعال‌سازی دیتابیس، فایل‌های config.js و schema.sql را تنظیم کنید."},
+"ننوتل":{en:"Sign in",fa:"ورود"},"پاسورډ":{en:"Password",fa:"رمز عبور"},
+"د شاګردانو حسابونه":{en:"Student Accounts",fa:"حساب‌های شاگردان"},
+"حسابونه یوازې مدیر له ډشبورډ څخه جوړوي.":{en:"Accounts can only be created by the administrator from the dashboard.",fa:"حساب‌ها فقط توسط مدیر از داشبورد ایجاد می‌شوند."},
+"ډشبورډ":{en:"Dashboard",fa:"داشبورد"},"رول":{en:"Role",fa:"نقش"},
+"امتحانونه":{en:"Exams",fa:"امتحان‌ها"},"پایلې":{en:"Results",fa:"نتایج"},
+"نوی امتحان":{en:"New Exam",fa:"امتحان جدید"},"د Word پوښتنې واردول":{en:"Import Word Questions",fa:"وارد کردن پرسش‌های Word"},
+"ژوندۍ کمرې":{en:"Live Cameras",fa:"کمره‌های زنده"},"شاګردان":{en:"Students",fa:"شاگردان"},
+"شته امتحانونه":{en:"Available Exams",fa:"امتحان‌های موجود"},"تازه کول":{en:"Refresh",fa:"تازه‌سازی"},
+"نوی شاګرد جوړول":{en:"Create New Student",fa:"ایجاد شاگرد جدید"},
+"د شاګرد ID — دلته خپل ID ولیکئ":{en:"Student ID — enter the ID here",fa:"شناسه شاگرد — شناسه را اینجا وارد کنید"},
+"د شاګرد ID، لکه 1001":{en:"Student ID, e.g. 1001",fa:"شناسه شاگرد، مانند 1001"},
+"د شاګرد بشپړ نوم":{en:"Student Full Name",fa:"نام کامل شاگرد"},
+"د پلار نوم":{en:"Father's Name",fa:"نام پدر"},"د شاګرد ایمیل":{en:"Student Email",fa:"ایمیل شاگرد"},
+"موقتي پاسورډ (لږ تر لږه ۸ توري)":{en:"Temporary Password (at least 8 characters)",fa:"رمز عبور موقت (حداقل ۸ حرف)"},
+"شاګرد جوړول":{en:"Create Student",fa:"ایجاد شاگرد"},
+"د امتحان د پیل نېټه":{en:"Exam Start Date",fa:"تاریخ شروع امتحان"},
+"د امتحان د پیل مشخص وخت":{en:"Exact Exam Start Time",fa:"زمان دقیق شروع امتحان"},
+"کوم شاګردان دا امتحان ورکړي؟":{en:"Which students should take this exam?",fa:"کدام شاگردان این امتحان را بدهند؟"},
+"د دې پوښتنې نمرې":{en:"Marks for this question",fa:"نمره این پرسش"},
+"سم ځواب":{en:"Correct Answer",fa:"پاسخ درست"},"پوښتنه ورزیاتول":{en:"Add Question",fa:"افزودن پرسش"},
+"د Word فایل (.docx) انتخاب کړئ (اختیاري)":{en:"Choose Word file (.docx) (optional)",fa:"فایل Word (.docx) را انتخاب کنید (اختیاری)"},
+"یا د Word متن دلته کاپي او پیسټ کړئ":{en:"Or paste Word text here",fa:"یا متن Word را اینجا کاپی و درج کنید"},
+"پوښتنې وګوره":{en:"Preview Questions",fa:"پیش‌نمایش پرسش‌ها"},
+"ټولې پوښتنې واردول":{en:"Import All Questions",fa:"وارد کردن همه پرسش‌ها"},
+"د شاګردانو لېست":{en:"Student List",fa:"فهرست شاگردان"},
+"لېست تازه کول":{en:"Refresh List",fa:"تازه‌سازی فهرست"},
+"د شاګردانو لېست لوستل کېږي...":{en:"Loading student list...",fa:"فهرست شاگردان در حال بارگذاری است..."},
+"د امتحانونو ژوندۍ کمرې":{en:"Live Exam Cameras",fa:"کمره‌های زنده امتحان"},
+"یوازې د روانو امتحانونو ژوندۍ ویډیوګانې. ویډیو نه ثبتېږي او نه ذخیره کېږي.":{en:"Live video from active exams only. Video is not recorded or stored.",fa:"فقط تصویر زنده امتحان‌های فعال. ویدیو ضبط یا ذخیره نمی‌شود."},
+"کمره اختیاري ده. که اجازه ورکړئ، مدیر به ژوندۍ ویډیو وویني؛ که اجازه ورنه کړئ، امتحان به عادي روان وي. ویډیو نه ثبتېږي او نه ذخیره کېږي.":{en:"Camera access is optional. If allowed, the administrator can view the live video. The exam works normally without camera access. Video is not recorded or stored.",fa:"استفاده از کمره اختیاری است. در صورت اجازه، مدیر تصویر زنده را می‌بیند؛ بدون اجازه نیز امتحان عادی ادامه می‌یابد. ویدیو ضبط یا ذخیره نمی‌شود."},
+"کمره فعاله کړه (اختیاري)":{en:"Enable Camera (optional)",fa:"فعال‌سازی کمره (اختیاری)"},
+"امتحان ختمول":{en:"Finish Exam",fa:"پایان امتحان"},
+"کمره به د امتحان تر پای پورې فعاله وي.":{en:"The camera will remain active until the exam ends.",fa:"کمره تا پایان امتحان فعال می‌ماند."},
+"امتحان":{en:"Exam",fa:"امتحان"},"ثبتول":{en:"Save",fa:"ثبت"},
+"پوښتنه ثبتول":{en:"Save Question",fa:"ثبت پرسش"},"Title":{en:"Title",fa:"عنوان"},
+"Subject":{en:"Subject",fa:"مضمون"},"Duration (minutes)":{en:"Duration (minutes)",fa:"مدت (دقیقه)"},
+"پوښتنه":{en:"Question",fa:"پرسش"},"الف":{en:"A",fa:"الف"},"ب":{en:"B",fa:"ب"},"ج":{en:"C",fa:"ج"},"د":{en:"D",fa:"د"}
+};
+const originalTextNodes=new WeakMap();
 function translatePage(){
  const target=lang==="en"?"en":lang==="fa"?"fa":"ps";
- const all={};
- Object.entries(uiText).forEach(([ps,en])=>{const fa=uiDari[ps];all[ps]={en,fa:fa||ps,ps};all[en]={en,fa:fa||en,ps};if(fa)all[fa]={en,fa,ps};});
- const translateValue=value=>{const trimmed=value.trim();const item=all[trimmed];return item?value.replace(trimmed,item[target]):value;};
  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
- let node;while((node=walker.nextNode())){if(node.parentElement?.closest("script,style,option[data-no-translate]"))continue;node.nodeValue=translateValue(node.nodeValue);}
- document.querySelectorAll("input[placeholder],textarea[placeholder],input[aria-label],[aria-label],title").forEach(el=>{for(const attr of ["placeholder","aria-label","title"]){if(el.hasAttribute(attr))el.setAttribute(attr,translateValue(el.getAttribute(attr)));}});
- document.querySelectorAll("input[type=button],input[type=submit]").forEach(el=>el.value=translateValue(el.value));
-}
- const dict=lang==="en"?uiText:lang==="fa"?uiDari:Object.fromEntries(Object.entries(uiText).map(([ps,en])=>[en,ps]));
- const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
- let node;while((node=walker.nextNode())){const raw=node.nodeValue;const key=raw.trim();if(dict[key])node.nodeValue=raw.replace(key,dict[key]);}
- document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(el=>{if(dict[el.placeholder])el.placeholder=dict[el.placeholder]});
- document.querySelectorAll("label").forEach(el=>{const key=el.textContent.trim();if(dict[key])el.textContent=dict[key]});
+ let node;
+ while((node=walker.nextNode())){
+  if(node.parentElement?.closest("script,style,option"))continue;
+  if(!originalTextNodes.has(node))originalTextNodes.set(node,node.nodeValue);
+  const original=originalTextNodes.get(node),key=original.trim(),entry=pageTranslations[key];
+  node.nodeValue=entry?(target==="ps"?key:entry[target]):original;
+ }
+ const attrs=["placeholder","aria-label","title"];
+ document.querySelectorAll("input,textarea,button,a,[title]").forEach(el=>{
+  for(const attr of attrs){
+   if(!el.hasAttribute(attr))continue;
+   const store="data-original-"+attr;
+   if(!el.hasAttribute(store))el.setAttribute(store,el.getAttribute(attr));
+   const original=el.getAttribute(store),entry=pageTranslations[original.trim()];
+   if(entry)el.setAttribute(attr,target==="ps"?original:entry[target]);
+  }
+  if(el.matches("input[type=button],input[type=submit]")){
+   if(!el.dataset.originalValue)el.dataset.originalValue=el.value;
+   const entry=pageTranslations[el.dataset.originalValue.trim()];
+   if(entry)el.value=target==="ps"?el.dataset.originalValue:entry[target];
+  }
+ });
 }
 function say(s){$("message").textContent=s;$("message").classList.remove("hidden");}
 function translatePublicVerification(){
@@ -107,9 +164,9 @@ function translatePublicVerification(){
  if(inp){inp.placeholder=values.ph;inp.setAttribute("aria-label",values.ph);}
  if(btn)btn.textContent=values.btn;
 }
-function translate(){document.body.classList.toggle("en",lang==="en");document.documentElement.dir=lang==="en"?"ltr":"rtl";document.documentElement.lang=lang;translatePage();translatePublicVerification();const m={welcome:"welcome",intro:"intro",login:"login",registerTitle:"register",dashTitle:"dashboard",examsTab:"exams",createTab:"create",resultsTab:"results",available:"available",myResults:"results",finish:"finish",logout:"logout"};Object.entries(m).forEach(([id,k])=>{if($(id))$(id).textContent=t(k)});}
+function translate(){document.body.classList.toggle("en",lang==="en");document.documentElement.dir=lang==="en"?"ltr":"rtl";document.documentElement.lang=lang;translatePage();const m={welcome:"welcome",intro:"intro",login:"login",registerTitle:"register",dashTitle:"dashboard",examsTab:"exams",createTab:"create",resultsTab:"results",available:"available",myResults:"results",finish:"finish",logout:"logout"};Object.entries(m).forEach(([id,k])=>{if($(id))$(id).textContent=t(k)});}
 $("lang").onchange=e=>{lang=e.target.value;translate();};
-new MutationObserver(()=>{if(lang!=="ps")translatePage()}).observe(document.body,{subtree:true,childList:true,characterData:true});
+new MutationObserver(()=>{if(lang!=="ps")translatePage()}).observe(document.body,{subtree:true,childList:true});
 function showTab(tab){["exams","create","import","results","students","live"].forEach(x=>{if($("pane-"+x))$("pane-"+x).classList.toggle("hidden",x!==tab);const b=document.querySelector('[data-tab="'+x+'"]');if(b)b.classList.toggle("active",x===tab)});}
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 
