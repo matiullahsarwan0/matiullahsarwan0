@@ -215,6 +215,31 @@ function previewImported(){
  const p=document.createElement("p");p.className="notice";p.textContent="ټولې "+importedQuestions.length+" پوښتنې سمې وپېژندل شوې. اوس یې ټاکلي امتحان ته واردولی شئ.";box.prepend(p);$("bulkImport").disabled=false;
 }
 $("wordFile").onchange=async()=>{const file=$("wordFile").files?.[0];if(!file)return;if(!/\.docx$/i.test(file.name))return say("یوازې د Word .docx فایل منل کېږي.");if(!window.mammoth)return say("د Word لوستلو کتابتون پورته نه شو؛ متن کاپي او پیسټ کړئ.");try{const result=await window.mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});$("bulkQuestions").value=result.value||"";previewImported();say("د Word فایل ولوستل شو؛ پوښتنې وګورئ او بیا یې وارد کړئ.");}catch(e){say("Word فایل ونه لوستل شو: "+(e.message||String(e)));}};
+
+$("aiParseBulk").onclick=async()=>{
+ if(role!=="admin")return say("یوازې مدیر د AI پوښتنو پېژندنه کارولی شي.");
+ const source=$("bulkQuestions").value.trim();
+ if(!source)return say("لومړی د Word متن پیسټ کړئ یا Word فایل پورته کړئ.");
+ const btn=$("aiParseBulk"),status=$("aiStatus");
+ btn.disabled=true;btn.textContent="AI پوښتنې لولي...";
+ status.classList.remove("hidden");status.textContent="مصنوعي ځیرکتیا پوښتنې، انتخابونه، سم ځوابونه او نمرې تحلیلوي؛ لږ انتظار وکړئ.";
+ try{
+  const {data,error}=await db.functions.invoke("ai-parse-questions",{body:{text:source}});
+  if(error){let msg=error.message||"د AI خدمت سره اړیکه ونه شوه.";try{const body=await error.context?.clone?.().json();if(body?.error)msg=body.error;}catch{}throw new Error(msg);}
+  if(data?.error)throw new Error(data.error);
+  const qs=data?.questions||[];
+  if(!qs.length)throw new Error("AI هېڅ بشپړه پوښتنه ونه پېژندله. ډاډ ترلاسه کړئ چې سم ځواب، څلور انتخابونه او نمرې په متن کې شته.");
+  importedQuestions=qs;
+  const errors=[];qs.forEach((q,i)=>{if(!q.question_text||!Array.isArray(q.options)||q.options.length!==4||q.options.some(x=>!x)||![0,1,2,3].includes(q.correct_index)||!Number.isInteger(q.marks)||q.marks<1||q.marks>1000)errors.push((i+1)+" پوښتنه نیمګړې ده");});
+  if(errors.length)throw new Error(errors.join("، "));
+  const box=$("bulkPreview");box.innerHTML="";
+  const notice=document.createElement("p");notice.className="notice";notice.textContent="AI "+qs.length+" پوښتنې وپېژندلې. مهرباني وکړئ سم ځوابونه او نمرې یو ځل وګورئ.";box.append(notice);
+  qs.forEach((q,i)=>{const d=document.createElement("div");d.className="item";const h=document.createElement("b");h.textContent=(i+1)+". "+q.question_text+" — "+q.marks+" نمرې";d.append(h);q.options.forEach((o,j)=>{const p=document.createElement("div");p.textContent=["الف","ب","ج","د"][j]+": "+o+(q.correct_index===j?" ✓ سم ځواب":"");d.append(p)});box.append(d);});
+  $("bulkImport").disabled=false;status.textContent="بریالی شو: AI "+qs.length+" پوښتنې، سم ځوابونه او نمرې وپېژندلې.";
+ }catch(e){status.textContent="AI ستونزه: "+(e.message||String(e));$("bulkImport").disabled=true;}
+ finally{btn.disabled=false;btn.textContent="🤖 د AI په وسیله پوښتنې وپېژنه";}
+};
+
 $("previewBulk").onclick=previewImported;
 $("bulkImport").onclick=async()=>{
  if(role!=="admin")return say("یوازې مدیر پوښتنې واردولی شي.");
