@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Certificate | Sarwan Education Academy</title>
-<script src="config.js"></script>
+<script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
 <style>
 *{box-sizing:border-box}
@@ -12,7 +12,7 @@ body{margin:0;background:#edf1f7;color:#102b50;font-family:Georgia,"Noto Naskh A
 .toolbar button,.toolbar a{border:0;border-radius:9px;padding:12px 18px;background:#102f59;color:#fff;text-decoration:none;font-weight:bold;cursor:pointer}
 #loading,#error{max-width:1100px;margin:28px auto;padding:22px;text-align:center;background:white;border-radius:12px}
 #error{display:none;background:#fff1f2;color:#9f1239}
-.certificate{display:none;position:relative;isolation:isolate;overflow:hidden;width:min(1500px,calc(100% - 24px));min-height:930px;margin:16px auto;padding:30px 42px 28px;background:radial-gradient(ellipse at center,#fffefb 0%,#fff9e9 100%);border:12px solid #c99a28;outline:5px solid #102e55;outline-offset:-23px;box-shadow:0 18px 55px #0f172a25}
+.certificate{display:none;position:relative;isolation:isolate;overflow:hidden;width:min(1500px,calc(100% - 24px));min-height:930px;margin:16px auto;padding:24px 34px 24px;background:radial-gradient(ellipse at center,#fffefb 0%,#fff9e9 100%);border:12px solid #c99a28;outline:5px solid #102e55;outline-offset:-23px;box-shadow:0 18px 55px #0f172a25}
 .certificate:before{content:"";position:absolute;inset:13px;border:3px solid #102e55;pointer-events:none;z-index:-1}
 .certificate:after{content:"";position:absolute;inset:0;background:linear-gradient(145deg,transparent 0 8%,#006747 8.2% 8.7%,#d8ad36 8.9% 9.2%,transparent 9.4% 90.6%,#d8ad36 90.8% 91.1%,#006747 91.3% 91.8%,transparent 92%);opacity:.9;pointer-events:none;z-index:-1}
 .corner{position:absolute;width:130px;height:130px;border:8px double #d5a52e;border-radius:10px;transform:rotate(45deg);opacity:.75;z-index:-1}
@@ -30,7 +30,7 @@ body{margin:0;background:#edf1f7;color:#102b50;font-family:Georgia,"Noto Naskh A
 .course{width:max-content;max-width:85%;text-align:center;margin:8px auto;padding:7px 46px;border-radius:50px;border:4px solid #d2a22d;background:linear-gradient(100deg,#09294d,#17466c,#09294d);color:#fff;font:bold italic 32px Georgia,serif}
 .score{text-align:center;font:bold 27px Georgia,serif;color:#092b52;margin:8px auto}
 .message{text-align:center;font:italic 22px Georgia,serif;margin:8px auto 14px}
-.lower{display:grid;grid-template-columns:1.2fr .85fr 1fr;gap:24px;align-items:end;margin-top:12px}
+.main-grid{display:grid;grid-template-columns:190px minmax(0,1fr) 220px;gap:16px;align-items:center}.main-center{min-width:0}.medal{width:170px;height:205px;margin:12px auto 0;position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#ffe17a;text-align:center;font:bold 22px Georgia,serif;background:radial-gradient(circle,#0b3159 0 48%,#d8aa2e 49% 55%,#0b3159 56% 64%,#d8aa2e 65% 72%,#0b3159 73%);clip-path:polygon(50% 0,62% 9%,78% 5%,88% 19%,100% 29%,92% 47%,98% 62%,78% 70%,82% 100%,50% 85%,18% 100%,22% 70%,2% 62%,8% 47%,0 29%,12% 19%,22% 5%,38% 9%)}.medal span{font-size:38px}.main-grid .qrpanel{justify-self:center;width:190px}.lower{display:grid;grid-template-columns:1.15fr .9fr 1fr;gap:20px;align-items:end;margin-top:12px}.datebox{text-align:center;border-left:2px solid #c99a28;border-right:2px solid #c99a28;padding:8px 12px;font:bold 20px Georgia,serif}.datebox b{display:block;font-size:27px;margin-top:10px}.lower .seal{margin:10px auto 0}
 .details{font:20px/1.9 Georgia,serif}.details b{color:#102e55}
 .seal{width:150px;height:150px;border:5px double #1748a0;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;color:#1748a0;font:bold 14px Georgia,serif;transform:rotate(-12deg);margin:8px auto}
 .qrpanel{justify-self:center;text-align:center;width:190px;padding:12px;background:#fff;border:4px double #12365e;border-radius:14px}
@@ -43,8 +43,8 @@ body{margin:0;background:#edf1f7;color:#102b50;font-family:Georgia,"Noto Naskh A
 .sigline{height:2px;background:#c99a28;margin:0 auto 7px;width:90%}
 .manager{font:bold 25px Georgia,serif;color:#102e55}.role{font:italic 20px Georgia,serif}
 .foot{text-align:center;color:#53657b;font:13px Arial,sans-serif;margin-top:12px}
-@media(max-width:800px){.certificate{padding:22px 18px;min-height:0}.motto{font-size:11px;padding:9px}.crest{height:80px}.crest .book{font-size:40px}.lower{grid-template-columns:1fr 1fr;gap:10px}.qrpanel{grid-column:1/-1;grid-row:1}.signature{min-width:0}.details{font-size:15px}.seal{width:100px;height:100px;font-size:10px}.father{font-size:19px}.passed{font-size:18px}.course{font-size:24px}.message{font-size:17px}}
-@media print{@page{size:A4 landscape;margin:5mm}body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.toolbar,#loading,#error{display:none!important}.certificate{display:block!important;width:100%;height:190mm;min-height:0;margin:0;padding:16px 28px;border-width:9px;box-shadow:none;break-inside:avoid}.motto{padding:8px 18px}.crest{height:76px}.crest .book{font-size:40px}.academy{font-size:32px}.ribbon{font-size:27px}.intro{font-size:19px}.student{font-size:43px}.father{font-size:18px}.passed{font-size:17px}.course{font-size:23px}.score{font-size:19px}.message{font-size:16px}.lower{margin-top:3px}.details{font-size:14px}.qrpanel{width:145px;padding:6px}#qr{width:115px;height:115px}.signature img{width:165px;height:58px}.manager{font-size:18px}.role{font-size:15px}.reg{font-size:17px;margin-top:4px}.foot{font-size:9px;margin-top:4px}}
+@media(max-width:800px){.certificate{padding:22px 18px;min-height:0}.main-grid{grid-template-columns:1fr}.medal{display:none}.main-grid .qrpanel{grid-column:1}.lower{grid-template-columns:1fr 1fr}.datebox{grid-column:1/-1}.motto{font-size:11px;padding:9px}.crest{height:80px}.crest .book{font-size:40px}.lower{grid-template-columns:1fr 1fr;gap:10px}.qrpanel{grid-column:1/-1;grid-row:1}.signature{min-width:0}.details{font-size:15px}.seal{width:100px;height:100px;font-size:10px}.father{font-size:19px}.passed{font-size:18px}.course{font-size:24px}.message{font-size:17px}}
+@media print{@page{size:A4 landscape;margin:5mm}body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.toolbar,#loading,#error{display:none!important}.certificate{display:block!important;width:100%;height:190mm;min-height:0;margin:0;padding:12px 22px;border-width:9px;box-shadow:none;break-inside:avoid}.main-grid{grid-template-columns:145px minmax(0,1fr) 155px;gap:10px}.medal{width:135px;height:165px;font-size:17px}.medal span{font-size:28px}.main-grid .qrpanel{width:140px;padding:6px}.lower{grid-template-columns:1.1fr .8fr 1fr;gap:12px;margin-top:2px}.datebox{font-size:15px}.datebox b{font-size:19px}.motto{padding:8px 18px}.crest{height:76px}.crest .book{font-size:40px}.academy{font-size:32px}.ribbon{font-size:27px}.intro{font-size:19px}.student{font-size:43px}.father{font-size:18px}.passed{font-size:17px}.course{font-size:23px}.score{font-size:19px}.message{font-size:16px}.lower{margin-top:3px}.details{font-size:14px}.qrpanel{width:145px;padding:6px}#qr{width:115px;height:115px}.signature img{width:165px;height:58px}.manager{font-size:18px}.role{font-size:15px}.reg{font-size:17px;margin-top:4px}.foot{font-size:9px;margin-top:4px}}
 </style>
 </head>
 <body>
@@ -57,6 +57,9 @@ body{margin:0;background:#edf1f7;color:#102b50;font-family:Georgia,"Noto Naskh A
 <div class="crest"><div class="stars">★ ★ ★</div><div class="laurel">❧　❧</div><div class="book">📖</div></div>
 <h1 class="academy">SARWAN EDUCATION ACADEMY</h1>
 <div class="ribbon">Certificate of Achievement</div>
+<div class="main-grid">
+<div class="medal"><span>★</span>Academic<br>Excellence<br><span>✦</span></div>
+<div class="main-center">
 <div class="intro">This is to certify that</div>
 <div class="student" id="studentName">—</div>
 <div class="father">Son of: <b id="fatherName">—</b></div>
@@ -64,19 +67,27 @@ body{margin:0;background:#edf1f7;color:#102b50;font-family:Georgia,"Noto Naskh A
 <div class="course" id="courseName">—</div>
 <div class="score">with an outstanding score of <span id="scoreValue">—</span> <span id="percent">—</span></div>
 <div class="message">We are proud of your hard work and excellent performance.<br>Keep striving for greater success!</div>
+</div>
+<div class="qrpanel"><div class="qrlabel">SCAN TO VERIFY</div><canvas id="qr" width="150" height="150"></canvas><div class="reg"><small>Online Registration No.</small><span id="registration">—</span></div></div>
+</div>
 <div class="lower">
-<div class="details"><div>Student Name: <b id="detailName">—</b></div><div>Father's Name: <b id="detailFather">—</b></div><div>Course Name: <b id="detailCourse">—</b></div><div>Issue Date: <b id="issueDate">—</b></div><div class="seal">SARWAN EDUCATION<br>ACADEMY<br>✦ OFFICIAL SEAL ✦</div></div>
-<div class="qrpanel"><div class="qrlabel">SCAN TO VERIFY</div><canvas id="qr" width="150" height="150"></canvas></div>
+<div class="details"><div>Student Name: <b id="detailName">—</b></div><div>Father's Name: <b id="detailFather">—</b></div><div>Course Name: <b id="detailCourse">—</b></div></div>
+<div class="datebox">Issue Date:<b id="issueDate">—</b><div class="seal">SARWAN EDUCATION<br>ACADEMY<br>✦ OFFICIAL SEAL ✦</div></div>
 <div class="signature"><img alt="Manager signature" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEoAAABlCAYAAADqKnWSAAAGdUlEQVR4Ae3B240ku5YFQXcdKARVo/4CrLkHxxy98f+OOXrjHxPWyV/k6I1/RDhPfpmjN/4B4Tr5RY7e+MvCknwK6+SXOHrjLwpF9oVt8jJHb/wlocg1YUle5uiNvyAUuScsyYscvfEXhEmeCUvyEkdv/LJQ5LlQ5CWO3vhlYZLvCEvyAkdv/KJQ5DtCkZc4euMXhUm+K0zyEkdv/JIwyfeFSV7i6I1fEib5vlDkBY7e+CVhkneESV7g6I1fEIq8I4C8xNEbvyBM8p4A8hJHb/yCMMl7AshLHL3xC8Ik+8I6ORZAzgsgJzl642Vhkn1hn+wLINcEkBMcvfGiMMmxcEy2BZBrwiQHHL3xojDJvnCerAsg14QiOxy98aIwyb7wSUoosi6AXBeKbHD0xktCkWPhk5RQZCkUuSYU2eDojZeESc4J62QKRZbCJPeEIiscvfGCUOS88EmmUKSEIveEJfmDozdeECa5LhyTEorcF4r8wdEbLwiT3BP2SQmTHAsg60KRPzh648tCkfvCOlkKk+wLRdaFIj84euPLwiTPhE/yKUxyLEyyLUzyg6M3vixM8kxYkk+hyLFQZF0o8h9Hb3xRmOSZsCTrwiTnhUm2hUn+4+iNLwqTPBOKbAtFzglFtoVJ/sfRG18UQJ4LRbaFIueFSfYFkP9x9MaXBJDvCEW2hUmuCZOc5OiNLwkg3xEm2RcmuSYUOcHRG18QZjkWADZFopsC5PcE4occPTGF4RJ9oUlWQpF9oVJ7guTHHD0xkNhkn1hnZRQZFsocl+Y5ICjNx4Kk2wLSwJhn2wLk5wXQJZCkR2O3nggFNkWipSwTvaFSc4JRUoossPRGw+ESY6FSUr4JMfCJOeFJYEwyQFHbzwQJjkWJilhSY6FIueFbXLA0Rs3hUnOCcfkWChyTdgmOxy9cUMocl34JOeESe4Jn+SAozduCJPcF4qcFya5J3ySA47euCFMcl8ock6Y5JlQ5ARHb1wUJnkmFDknTHIsLEkJRU5w9MZFYZJnQpFzwiTnhE8CocgJjt64IBR5JkxyTihyTjgmJzh644IwyXNhknPCJNeEfXKCozdOCpM8F4qcEya5LmyTExy98UMAWRcmeS4UORaKXBfWyUmO3vghLAmEJXkuFDkWJrkvTHKDozd+CMfkuTDJOWGSbQFkWyhykaM3fgjH5JlQ5JwwybYwybpQ5CJHb/wh7JNnQpFjYZJ9AWRfmOQiR2/8EIpMYZ3cEyY5J0zyXJjkIkdv/BCKTGGfnBeKHAtFngtFLnD0xg+hCITz5FiY5JwwyTlhknWhyAWO3vhDWCdLYZt8CkXOCZOcE4qsC5Nc4OiNFWFJjoVPUkKRY6HIeWGSdWGSCxy9sSJ8kmPhHDkWJrkmTLIuTHKBozdWhCW5JuyTY2GSa0KRT2GSCxy9sSEUuS5sk32hyHVhkk9hkgscvbEhLMk1YZ9sC5PcE4osBZCLHL2xInySa8I58ilMcl4AKWGSL3D0xoqwTs4L50kJk1wTQEqY5AscvbEirJPzwieB8EkgLMk1YZIpFHnI0Rt/CPvkWFgnJWyT68I2ecjRG38I++RY2CafQpF7wjr5AkdvrAj7ZF/YJu8Jn+QLHL2xIkxSQpF9YZ+8JyzJFzh644ewJCUsybZQZApF3hWW5CFHb/wnfJISlmRbmKSEJXlXKPKQozf+E5ZkKXyST6HIUliS7wiTlFDkIUdv/BCKfApLshSWZCksyfeEbfKQozd+CEXWhSJLoci6UOSaUGQpbJOHHL3xhwCyLxQpYZJ9ocg1AWRb+CQPOXrjhlBkCkWOhUm+K3yShxy9cUPYJ8dCke8KRb7A0Rs3hW1yLCzJdQFkXZjkCxy9cVNYJ+eFIteEJVkKk3yBozceCEtyTShyTfgkJUzyBY7eeCAUuScUOS+skylM8gWO3rgpfJLrQpFrwjH5Akdv3BQ+yT2hyHlhn3yJozduCp/knlDkmjBJCSBf5OiNm8InuScUuS5M8hJHb9wQtsk9ocg1YZKXOHrjorBP7glFrguTvMDRGxeFIhCW5L4wyXUB5CWO3rgoFJnCktwTilwTQF7i6I0LQpESluS+MMk/xNEbF4QiS6HIfWGSf4ijN04KRT6FIs+ESf4Rjt44KRT5FIo8Eyb5Rzh644RQZF0o8kyY5B/xfy25z46NbfiNAAAAAElFTkSuQmCC"><div class="sigline"></div><div class="manager">Matiullah Sarwan</div><div class="role">Manager</div></div>
 </div>
-<div class="reg"><small>Online Registration No.</small><span id="registration">—</span></div>
 <div class="foot">This certificate is officially verifiable through its unique registration number and QR code.</div>
 </div></section>
 <script>
 const $=id=>document.getElementById(id);
 async function loadCertificate(){
- const number=new URLSearchParams(location.search).get("number")||"";
  const cfg=window.SARWAN_CONFIG||{};
+ if(!window.supabase||!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY)throw new Error("د مدیر د ننوتلو خدمت نه دی فعال.");
+ const client=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY,{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true}});
+ const {data:{session},error:sessionError}=await client.auth.getSession();
+ if(sessionError||!session)throw new Error("دا سرتیفیکټ یوازې مدیر لیدلی شي. لومړی د مدیر حساب ته ننوځئ.");
+ const {data:roleRow,error:roleError}=await client.from("user_roles").select("role").eq("user_id",session.user.id).maybeSingle();
+ if(roleError||roleRow?.role!=="admin")throw new Error("اجازه نشته؛ یوازې مدیر سرتیفیکټ لیدلی او چاپولی شي.");
+ const number=new URLSearchParams(location.search).get("number")||"";
  if(!number){$("loading").style.display="none";$("error").style.display="block";$("error").textContent="د سرتیفیکټ د ثبت شمېره نشته.";return;}
  if(!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY){$("loading").style.display="none";$("error").style.display="block";$("error").textContent="د تصدیق خدمت تنظیمات ونه موندل شول.";return;}
  try{
@@ -96,6 +107,6 @@ async function loadCertificate(){
   document.title="Certificate - "+c.student_name+" - Sarwan Education Academy";
  }catch(e){$("loading").style.display="none";$("error").style.display="block";$("error").textContent=e.message||"سرتیفیکټ ونه موندل شو.";}
 }
-loadCertificate();
+loadCertificate().catch(e=>{$("loading").style.display="none";$("error").style.display="block";$("error").textContent=e.message||"سرتیفیکټ ونه موندل شو.";});
 </script>
 </body></html>
