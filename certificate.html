@@ -56,16 +56,16 @@ body{margin:0;background:#edf1f7;color:#102b50;font-family:Georgia,"Noto Naskh A
  #certificate:before{content:"";position:absolute;inset:3mm;border:1mm solid #102e55;z-index:0}
  #certificate:after{opacity:1}
  #certificate .corner{display:block!important;width:28mm;height:28mm;border-width:1.5mm}
- #certificate .inner{position:relative!important;inset:auto!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important;display:grid!important;grid-template-columns:100%!important;grid-template-rows:8% 13% 8% 10% 43% 18%!important;gap:0!important;direction:ltr!important}
+ #certificate .inner{position:relative!important;inset:auto!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important;display:grid!important;grid-template-columns:100%!important;grid-template-rows:7% 11% 8% 9% 42% 21% 2%!important;row-gap:0!important;gap:0!important;direction:ltr!important}
  .motto{position:relative!important;inset:auto!important;grid-row:1!important;height:100%!important;display:flex!important;align-items:center!important;justify-content:space-between!important;padding:1mm 7mm!important;font-size:11pt!important}
  .crest{position:relative!important;inset:auto!important;grid-row:2!important;width:100%!important;height:100%!important;margin:0!important;display:flex!important;justify-content:center!important;align-items:center!important}
  .crest .stars{font-size:9pt!important}.crest .laurel{font-size:12pt!important}.crest .book{font-size:25pt!important}
  .academy{position:relative!important;inset:auto!important;grid-row:3!important;align-self:center!important;font-size:24pt!important;margin:0!important;text-align:center!important}
  .ribbon{position:relative!important;inset:auto!important;grid-row:4!important;align-self:center!important;width:max-content!important;max-width:75%!important;margin:0 auto!important;padding:1mm 12mm!important;font-size:21pt!important}
- .main-grid{position:relative!important;inset:auto!important;grid-row:5!important;width:100%!important;height:100%!important;display:grid!important;grid-template-columns:18% 64% 18%!important;grid-template-areas:"medal center qr"!important;gap:1mm!important;align-items:center!important;direction:ltr!important}
- .medal{grid-area:medal!important;display:flex!important;justify-self:center!important;align-self:center!important;width:36mm!important;height:44mm!important;margin:0!important;font-size:10pt!important}
+ .main-grid{position:relative!important;inset:auto!important;grid-row:5!important;width:100%!important;height:100%!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:1mm!important;align-items:center!important;justify-content:space-between!important;direction:ltr!important}
+ .medal{order:0!important;display:flex!important;flex:0 0 18%!important;justify-content:center!important;align-self:center!important;width:18%!important;height:44mm!important;margin:0!important;font-size:10pt!important}
  .medal span{font-size:19pt!important}
- .main-center{grid-area:center!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;min-width:0!important;width:100%!important;direction:ltr!important;text-align:center!important}
+ .main-center{order:1!important;display:flex!important;flex:1 1 64%!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;min-width:0!important;width:64%!important;direction:ltr!important;text-align:center!important}
  .intro{font-size:14pt!important;margin:0 0 1mm!important}
  .student{width:100%!important;max-width:100%!important;font-size:30pt!important;margin:1mm auto!important;padding:1mm!important;border-top:1mm double #c69a35!important;border-bottom:1mm double #c69a35!important}
  .father{font-size:14pt!important;margin:1mm 0!important}
@@ -73,7 +73,7 @@ body{margin:0;background:#edf1f7;color:#102b50;font-family:Georgia,"Noto Naskh A
  .course{font-size:18pt!important;margin:1mm auto!important;padding:1mm 8mm!important;border-width:1mm!important}
  .score{font-size:13pt!important;margin:1mm auto!important}
  .message{font-size:10pt!important;margin:1mm auto!important}
- .main-grid .qrpanel{grid-area:qr!important;position:relative!important;inset:auto!important;display:block!important;justify-self:center!important;align-self:center!important;width:39mm!important;max-width:100%!important;padding:1.5mm!important;border:1mm double #12365e!important}
+ .main-grid .qrpanel{order:2!important;position:relative!important;inset:auto!important;display:block!important;flex:0 0 18%!important;align-self:center!important;width:18%!important;max-width:18%!important;padding:1mm!important;border:1mm double #12365e!important}
  .qrlabel{font-size:9pt!important}
  #qr{display:block!important;width:27mm!important;height:27mm!important;margin:1mm auto!important}
  .reg{display:block!important;width:100%!important;max-width:100%!important;margin:1mm auto 0!important;padding:1mm!important;font-size:8pt!important;letter-spacing:0!important;overflow-wrap:anywhere!important}
