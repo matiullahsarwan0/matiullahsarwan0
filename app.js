@@ -173,27 +173,31 @@ document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{showTab(b.data
 
 let importedQuestions=[];
 function parseImportedQuestions(raw){
- const normalized=String(raw||"").replace(/\r/g,"").replace(/[\u200B-\u200D\uFEFF]/g,"").replace(/[۰-۹٠-٩]/g,ch=>String("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩".indexOf(ch)%10));
- const lines=normalized.split("\n"),out=[];let q=null,current="";
+ const digits="۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩";
+ const normalized=String(raw||"").replace(/\\r/g,"").replace(/[\\u200B-\\u200D\\uFEFF]/g,"").replace(/[۰-۹٠-٩]/g,ch=>String(digits.indexOf(ch)%10));
+ const lines=normalized.split("\\n"),out=[];let q=null;
  const makeQuestion=()=>({question_text:"",options:["","","",""],correct_index:null,marks:1});
- const push=()=>{if(q&&(q.question_text||q.options.some(Boolean)))out.push(q);q=null;current="";};
- const meta=/^(?:الف|ا|أ|A|ب|B|ج|C|د|D)\s*[.)،,:：-]|(?:سم\s*ځواب|سم\s*جواب|صحیح\s*جواب|Correct(?:\s*Answer)?)\s*[:：-]|(?:نمرې|نمره|نمرات|Marks?|Points?)\s*[:：-]/i;
+ const push=()=>{if(q&&(q.question_text||q.options.some(Boolean)))out.push(q);q=null;};
  for(const rawLine of lines){
   const line=rawLine.trim();if(!line)continue;
-  const explicit=line.match(/^(?:(?:پوښتنه|سوال|Question|Q)\s*\d*\s*[:：.)،-]?\s*(.*)|\d+\s*[.)、-]\s*(?:(?:پوښتنه|سوال|Question)\s*[:：-]?\s*)?(.*))$/i);
-  if(explicit){push();q=makeQuestion();q.question_text=(explicit[1]??explicit[2]??"").trim();current="question";continue;}
-  if(q&&q.options.every(Boolean)&&q.correct_index!==null&&!meta.test(line))push();
-  if(!q)q=makeQuestion();let m;
-  if((m=line.match(/^(?:الف|ا|أ|A)\s*[.)،,:：-]\s*(.*)$/i))){q.options[0]=m[1].trim();current="";continue;}
-  if((m=line.match(/^(?:ب|B)\s*[.)،,:：-]\s*(.*)$/i))){q.options[1]=m[1].trim();current="";continue;}
-  if((m=line.match(/^(?:ج|C)\s*[.)،,:：-]\s*(.*)$/i))){q.options[2]=m[1].trim();current="";continue;}
-  if((m=line.match(/^(?:د|D)\s*[.)،,:：-]\s*(.*)$/i))){q.options[3]=m[1].trim();current="";continue;}
-  if((m=line.match(/(?:سم\s*ځواب|سم\s*جواب|صحیح\s*جواب|Correct(?:\s*Answer)?)\s*[:：-]\s*(الف|ا|أ|A|ب|B|ج|C|د|D|[1-4])/i))){
-   const v=m[1].toUpperCase();q.correct_index=({"الف":0,"ا":0,"أ":0,"A":0,"ب":1,"B":1,"ج":2,"C":2,"د":3,"D":3,"1":0,"2":1,"3":2,"4":3})[v]??null;
-   const marks=line.match(/(?:نمرې|نمره|نمرات|Marks?|Points?)\s*[:：-]\s*(\d+)/i);if(marks)q.marks=Number(marks[1]);current="";continue;
+  const heading=line.match(/^(?:\\d+\\s*[.)،-]\\s*)?(?:پوښتنه|سوال|Question|Q)\\s*[:：.)،-]?\\s*(.*)$/i);
+  if(heading){push();q=makeQuestion();q.question_text=(heading[1]||"").trim();continue;}
+  if(!q)q=makeQuestion();
+  let m;
+  m=line.match(/^(?:الف|ا|أ|A)\\s*[.)،,:：-]\\s*(.*)$/i);if(m){q.options[0]=m[1].trim();continue;}
+  m=line.match(/^(?:ب|B)\\s*[.)،,:：-]\\s*(.*)$/i);if(m){q.options[1]=m[1].trim();continue;}
+  m=line.match(/^(?:ج|C)\\s*[.)،,:：-]\\s*(.*)$/i);if(m){q.options[2]=m[1].trim();continue;}
+  m=line.match(/^(?:د|D)\\s*[.)،,:：-]\\s*(.*)$/i);if(m){q.options[3]=m[1].trim();continue;}
+  m=line.match(/(?:سم\\s*ځواب|سم\\s*جواب|صحیح\\s*جواب|Correct(?:\\s*Answer)?)\\s*[:：-]\\s*(الف|ا|أ|A|ب|B|ج|C|د|D|[1-4])/i);
+  if(m){
+   const v=m[1].toUpperCase();
+   q.correct_index=({"الف":0,"ا":0,"أ":0,"A":0,"ب":1,"B":1,"ج":2,"C":2,"د":3,"D":3,"1":0,"2":1,"3":2,"4":3})[v]??null;
   }
-  if((m=line.match(/(?:نمرې|نمره|نمرات|Marks?|Points?)\s*[:：-]\s*(\d+)/i))){q.marks=Number(m[1]);continue;}
-  if(!q.question_text){q.question_text=line;current="question";}else if(current==="question")q.question_text+="\n"+line;
+  m=line.match(/(?:نمرې|نمره|نمرات|Marks?|Points?)\\s*[:：-]\\s*(\\d+)/i);
+  if(m){q.marks=Number(m[1]);continue;}
+  if(!/^(?:سم\\s*ځواب|سم\\s*جواب|صحیح\\s*جواب|Correct)/i.test(line)&&!q.options.some(Boolean)){
+   q.question_text+=(q.question_text?"\\n":"")+line;
+  }
  }
  push();return out;
 }
