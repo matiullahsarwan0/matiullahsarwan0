@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ps" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>د سرتیفیکټ آنلاین تصدیق | Sarwan Education Academy</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#eef3ff,#f8fafc);font-family:Arial,sans-serif;color:#172033;min-height:100vh}
+header{background:linear-gradient(120deg,#172554,#1d4ed8);color:#fff;padding:25px 16px;text-align:center;border-bottom:5px solid #d4a72c}
+h1{margin:0;font-size:clamp(22px,4vw,32px)}header p{margin:9px 0 0;color:#dbeafe}
+main{max-width:720px;margin:32px auto;padding:0 15px}.panel{background:#fff;border:1px solid #e5eaf3;border-radius:18px;padding:24px;box-shadow:0 12px 35px #0f172a12}
+h2{margin-top:0;color:#1e3a8a}label{display:block;margin-bottom:8px;font-weight:bold}
+input{width:100%;padding:14px;border:1px solid #cbd5e1;border-radius:11px;font-size:17px;direction:ltr;text-align:center}
+button{border:0;border-radius:11px;padding:13px 18px;background:#1d4ed8;color:white;font-size:16px;font-weight:bold;cursor:pointer;margin-top:12px;width:100%}
+button:disabled{opacity:.6;cursor:wait}.muted{color:#64748b;font-size:14px;line-height:1.8}
+#status{margin-top:16px;padding:13px;border-radius:11px;display:none;line-height:1.8}
+.good{display:block!important;background:#ecfdf3;color:#166534;border:1px solid #86efac}
+.bad{display:block!important;background:#fff1f2;color:#9f1239;border:1px solid #fda4af}
+#result{display:none;margin-top:18px;border:1px solid #dbeafe;border-radius:14px;padding:18px;background:#fbfdff}
+.verified{color:#15803d;font-weight:bold;font-size:18px}.field{padding:10px 0;border-bottom:1px solid #eef2f7;display:flex;justify-content:space-between;gap:15px}.field span:first-child{color:#64748b}.field strong{text-align:left;overflow-wrap:anywhere}
+#qr{display:flex;justify-content:center;margin:18px auto 8px}#qr canvas{max-width:180px;height:auto!important}
+a{color:#1d4ed8}footer{text-align:center;color:#64748b;padding:22px;font-size:13px}
+</style>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+</head>
+<body>
+<header><h1>SARWAN EDUCATION ACADEMY</h1><p>د سرتیفیکټ رسمي آنلاین تصدیق</p></header>
+<main><section class="panel">
+<h2>د سرتیفیکټ اعتبار معلومول</h2>
+<p class="muted">د سرتیفیکټ د Online Registration Number شمېره ولیکئ، ترڅو معلومه شي چې دا سرتیفیکټ زموږ له اکاډمۍ څخه صادر شوی که نه.</p>
+<form id="form"><label for="number">Online Registration No.</label><input id="number" name="number" placeholder="SEA-2026-XXXXXXXXXXXXXX" autocomplete="off" required maxlength="40"><button id="submit" type="submit">سرتیفیکټ تصدیق کړه</button></form>
+<div id="status" role="status" aria-live="polite"></div>
+<div id="result">
+<div class="verified">✓ سرتیفیکټ معتبر دی — VERIFIED</div>
+<div class="field"><span>د ثبت شمېره</span><strong id="r-number"></strong></div>
+<div class="field"><span>د شاګرد نوم</span><strong id="r-name"></strong></div>
+<div class="field"><span>د پلار نوم</span><strong id="r-father"></strong></div>
+<div class="field"><span>کورس / مضمون</span><strong id="r-course"></strong></div>
+<div class="field"><span>نمرې</span><strong id="r-score"></strong></div>
+<div class="field"><span>سلنه</span><strong id="r-percent"></strong></div>
+<div class="field"><span>د صادرېدو نېټه</span><strong id="r-date"></strong></div>
+<p class="muted" style="text-align:center">دا معلومات د Sarwan Education Academy له رسمي ثبت څخه ترلاسه شول.</p>
+<div id="qr"></div><p class="muted" style="text-align:center">د دې تصدیق پاڼې QR Code</p>
+</div>
+</section></main>
+<footer>© SARWAN EDUCATION ACADEMY | Manager: Matiullah Sarwan</footer>
+<script>
+const $=id=>document.getElementById(id);
+function showStatus(message,ok){$("status").textContent=message;$("status").className=ok?"good":"bad";$("status").style.display="block";}
+function hideResult(){$("result").style.display="none";$("qr").innerHTML="";}
+async function verify(number){
+  const cfg=window.SARWAN_CONFIG||{};
+  if(!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY){showStatus("د تصدیق خدمت تنظیمات ونه موندل شوې.",false);return;}
+  $("submit").disabled=true;$("submit").textContent="مهرباني وکړئ، انتظار...";
+  $("status").style.display="none";hideResult();
+  try{
+    const response=await fetch(cfg.SUPABASE_URL+"/functions/v1/verify-certificate",{
+      method:"POST",headers:{"Content-Type":"application/json","apikey":cfg.SUPABASE_ANON_KEY},
+      body:JSON.stringify({registration_no:number})
+    });
+    const data=await response.json();
+    if(!response.ok||!data.found){showStatus(data.message||data.error||"دا سرتیفیکټ په رسمي ثبت کې ونه موندل شو.",false);return;}
+    const c=data.certificate;
+    $("r-number").textContent=c.registration_no;$("r-name").textContent=c.student_name;
+    $("r-father").textContent=c.father_name||"نه دی ثبت شوی";$("r-course").textContent=c.course_name;
+    $("r-score").textContent=c.score+" / "+c.total;$("r-percent").textContent=Number(c.percentage).toFixed(2)+"%";
+    $("r-date").textContent=new Date(c.issued_at).toLocaleDateString("ps-AF");
+    $("result").style.display="block";
+    const url=location.origin+location.pathname+"?number="+encodeURIComponent(c.registration_no);
+    if(window.QRCode)QRCode.toCanvas(url,{width:180,margin:1},(err,canvas)=>{if(!err)$("qr").append(canvas)});
+    showStatus("تصدیق بریالی شو؛ دا سرتیفیکټ زموږ په رسمي ثبت کې موجود دی.",true);
+  }catch(e){showStatus("له سرور سره اړیکه ټینګه نه شوه. لږ وروسته بیا هڅه وکړئ.",false);}
+  finally{$("submit").disabled=false;$("submit").textContent="سرتیفیکټ تصدیق کړه";}
+}
+$("form").addEventListener("submit",e=>{e.preventDefault();const n=$("number").value.trim().toUpperCase();if(!n){showStatus("د ثبت شمېره ولیکئ.",false);return;}verify(n)});
+const params=new URLSearchParams(location.search);const initial=params.get("number");
+if(initial){$("number").value=initial;verify(initial.toUpperCase());}
+</script>
+</body></html>
