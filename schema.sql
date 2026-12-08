@@ -30,7 +30,8 @@ create table if not exists public.questions (
   id uuid primary key default gen_random_uuid(),
   exam_id uuid not null references public.exams(id) on delete cascade,
   question_text text not null,
-  options jsonb not null
+  options jsonb not null,
+  marks integer not null default 1 check (marks between 1 and 1000)
 );
 create table if not exists public.question_answers (
   question_id uuid primary key references public.questions(id) on delete cascade,
