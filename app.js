@@ -95,7 +95,19 @@ function translatePage(){
  document.querySelectorAll("label").forEach(el=>{const key=el.textContent.trim();if(dict[key])el.textContent=dict[key]});
 }
 function say(s){$("message").textContent=s;$("message").classList.remove("hidden");}
-function translate(){document.body.classList.toggle("en",lang==="en");document.documentElement.dir=lang==="en"?"ltr":"rtl";document.documentElement.lang=lang;translatePage();const m={welcome:"welcome",intro:"intro",login:"login",registerTitle:"register",dashTitle:"dashboard",examsTab:"exams",createTab:"create",resultsTab:"results",available:"available",myResults:"results",finish:"finish",logout:"logout"};Object.entries(m).forEach(([id,k])=>{if($(id))$(id).textContent=t(k)});}
+function translatePublicVerification(){
+ const p=document.querySelector(".public-verify p"),h=document.getElementById("publicVerifyTitle"),a=document.querySelector('header a[href="verify.html"]'),inp=document.getElementById("publicVerifyNumber"),btn=document.querySelector("#publicVerifyForm button");
+ const values={
+ ps:{h:"د سرتیفیکټ آنلاین تصدیق",p:"هر څوک کولای شي د سرتیفیکټ د ثبت شمېره دلته ولیکي او د شاګرد نوم، د پلار نوم او د کورس معلومات په رسمي ډول تصدیق کړي. د اکاډمۍ حساب ته ننوتل اړین نه دي.",a:"د سرتیفیکټ تصدیق",ph:"Online Registration No. — SEA-2026-...",btn:"سرتیفیکټ تصدیق کړه"},
+ en:{h:"Online Certificate Verification",p:"Anyone can enter a certificate registration number here to officially verify the student's name, father's name, and course. No academy account is required.",a:"Certificate Verification",ph:"Online Registration No. — SEA-2026-...",btn:"Verify Certificate"},
+ fa:{h:"تأیید آنلاین سرتیفیکیت",p:"همه می‌توانند شماره ثبت سرتیفیکیت را اینجا وارد کرده و نام شاگرد، نام پدر و معلومات کورس را به‌گونه رسمی تأیید کنند. ورود به حساب آکادمی لازم نیست.",a:"تأیید سرتیفیکیت",ph:"شماره ثبت آنلاین — SEA-2026-...",btn:"تأیید سرتیفیکیت"}
+ }[lang]||null;
+ if(!values)return;
+ if(h)h.textContent=values.h;if(p)p.textContent=values.p;if(a)a.textContent=values.a;
+ if(inp){inp.placeholder=values.ph;inp.setAttribute("aria-label",values.ph);}
+ if(btn)btn.textContent=values.btn;
+}
+function translate(){document.body.classList.toggle("en",lang==="en");document.documentElement.dir=lang==="en"?"ltr":"rtl";document.documentElement.lang=lang;translatePage();translatePublicVerification();const m={welcome:"welcome",intro:"intro",login:"login",registerTitle:"register",dashTitle:"dashboard",examsTab:"exams",createTab:"create",resultsTab:"results",available:"available",myResults:"results",finish:"finish",logout:"logout"};Object.entries(m).forEach(([id,k])=>{if($(id))$(id).textContent=t(k)});}
 $("lang").onchange=e=>{lang=e.target.value;translate();};
 new MutationObserver(()=>{if(lang!=="ps")translatePage()}).observe(document.body,{subtree:true,childList:true,characterData:true});
 function showTab(tab){["exams","create","import","results","students","live"].forEach(x=>{if($("pane-"+x))$("pane-"+x).classList.toggle("hidden",x!==tab);const b=document.querySelector('[data-tab="'+x+'"]');if(b)b.classList.toggle("active",x===tab)});}
