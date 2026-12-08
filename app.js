@@ -174,17 +174,16 @@ document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{showTab(b.data
 let importedQuestions=[];
 function parseImportedQuestions(raw){
  const normalized=String(raw||"").replace(/\r/g,"").replace(/[\u200B-\u200D\uFEFF]/g,"").replace(/[۰-۹٠-٩]/g,ch=>String("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩".indexOf(ch)%10));
- const lines=normalized.split("\n");
- const out=[];let q=null,current="",blankBefore=false;
+ const lines=normalized.split("\n"),out=[];let q=null,current="";
  const makeQuestion=()=>({question_text:"",options:["","","",""],correct_index:null,marks:1});
  const push=()=>{if(q&&(q.question_text||q.options.some(Boolean)))out.push(q);q=null;current="";};
- const isMeta=line=>/^(?:الف|ا|أ|A|ب|B|ج|C|د|D)\s*[.)،,:：-]|(?:سم\s*ځواب|سم\s*جواب|صحیح\s*جواب|Correct(?:\s*Answer)?)\s*[:：-]|(?:نمرې|نمره|نمرات|Marks?|Points?)\s*[:：-]/i.test(line);
- for(let rawLine of lines){
-  const line=rawLine.trim();if(!line){blankBefore=true;continue;}
+ const meta=/^(?:الف|ا|أ|A|ب|B|ج|C|د|D)\s*[.)،,:：-]|(?:سم\s*ځواب|سم\s*جواب|صحیح\s*جواب|Correct(?:\s*Answer)?)\s*[:：-]|(?:نمرې|نمره|نمرات|Marks?|Points?)\s*[:：-]/i;
+ for(const rawLine of lines){
+  const line=rawLine.trim();if(!line)continue;
   const explicit=line.match(/^(?:(?:پوښتنه|سوال|Question|Q)\s*\d*\s*[:：.)،-]?\s*(.*)|\d+\s*[.)、-]\s*(?:(?:پوښتنه|سوال|Question)\s*[:：-]?\s*)?(.*))$/i);
-  if(explicit){push();q=makeQuestion();q.question_text=(explicit[1]??explicit[2]??"").trim();current="question";blankBefore=false;continue;}
-  if(blankBefore&&!isMeta(line)&&q&&q.question_text&&q.options.every(Boolean))push();
-  blankBefore=false;if(!q)q=makeQuestion();let m;
+  if(explicit){push();q=makeQuestion();q.question_text=(explicit[1]??explicit[2]??"").trim();current="question";continue;}
+  if(q&&q.options.every(Boolean)&&q.correct_index!==null&&!meta.test(line))push();
+  if(!q)q=makeQuestion();let m;
   if((m=line.match(/^(?:الف|ا|أ|A)\s*[.)،,:：-]\s*(.*)$/i))){q.options[0]=m[1].trim();current="";continue;}
   if((m=line.match(/^(?:ب|B)\s*[.)،,:：-]\s*(.*)$/i))){q.options[1]=m[1].trim();current="";continue;}
   if((m=line.match(/^(?:ج|C)\s*[.)،,:：-]\s*(.*)$/i))){q.options[2]=m[1].trim();current="";continue;}
@@ -193,7 +192,7 @@ function parseImportedQuestions(raw){
    const v=m[1].toUpperCase();q.correct_index=({"الف":0,"ا":0,"أ":0,"A":0,"ب":1,"B":1,"ج":2,"C":2,"د":3,"D":3,"1":0,"2":1,"3":2,"4":3})[v]??null;
    const marks=line.match(/(?:نمرې|نمره|نمرات|Marks?|Points?)\s*[:：-]\s*(\d+)/i);if(marks)q.marks=Number(marks[1]);current="";continue;
   }
-  if((m=line.match(/^(?:نمرې|نمره|نمرات|Marks?|Points?)\s*[:：-]\s*(\d+)/i))){q.marks=Number(m[1]);current="";continue;}
+  if((m=line.match(/(?:نمرې|نمره|نمرات|Marks?|Points?)\s*[:：-]\s*(\d+)/i))){q.marks=Number(m[1]);continue;}
   if(!q.question_text){q.question_text=line;current="question";}else if(current==="question")q.question_text+="\n"+line;
  }
  push();return out;
@@ -215,30 +214,6 @@ function previewImported(){
  const p=document.createElement("p");p.className="notice";p.textContent="ټولې "+importedQuestions.length+" پوښتنې سمې وپېژندل شوې. اوس یې ټاکلي امتحان ته واردولی شئ.";box.prepend(p);$("bulkImport").disabled=false;
 }
 $("wordFile").onchange=async()=>{const file=$("wordFile").files?.[0];if(!file)return;if(!/\.docx$/i.test(file.name))return say("یوازې د Word .docx فایل منل کېږي.");if(!window.mammoth)return say("د Word لوستلو کتابتون پورته نه شو؛ متن کاپي او پیسټ کړئ.");try{const result=await window.mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});$("bulkQuestions").value=result.value||"";previewImported();say("د Word فایل ولوستل شو؛ پوښتنې وګورئ او بیا یې وارد کړئ.");}catch(e){say("Word فایل ونه لوستل شو: "+(e.message||String(e)));}};
-
-$("aiParseBulk").onclick=async()=>{
- if(role!=="admin")return say("یوازې مدیر د AI پوښتنو پېژندنه کارولی شي.");
- const source=$("bulkQuestions").value.trim();
- if(!source)return say("لومړی د Word متن پیسټ کړئ یا Word فایل پورته کړئ.");
- const btn=$("aiParseBulk"),status=$("aiStatus");
- btn.disabled=true;btn.textContent="AI پوښتنې لولي...";
- status.classList.remove("hidden");status.textContent="مصنوعي ځیرکتیا پوښتنې، انتخابونه، سم ځوابونه او نمرې تحلیلوي؛ لږ انتظار وکړئ.";
- try{
-  const {data,error}=await db.functions.invoke("ai-parse-questions",{body:{text:source}});
-  if(error){let msg=error.message||"د AI خدمت سره اړیکه ونه شوه.";try{const body=await error.context?.clone?.().json();if(body?.error)msg=body.error;}catch{}throw new Error(msg);}
-  if(data?.error)throw new Error(data.error);
-  const qs=data?.questions||[];
-  if(!qs.length)throw new Error("AI هېڅ بشپړه پوښتنه ونه پېژندله. ډاډ ترلاسه کړئ چې سم ځواب، څلور انتخابونه او نمرې په متن کې شته.");
-  importedQuestions=qs;
-  const errors=[];qs.forEach((q,i)=>{if(!q.question_text||!Array.isArray(q.options)||q.options.length!==4||q.options.some(x=>!x)||![0,1,2,3].includes(q.correct_index)||!Number.isInteger(q.marks)||q.marks<1||q.marks>1000)errors.push((i+1)+" پوښتنه نیمګړې ده");});
-  if(errors.length)throw new Error(errors.join("، "));
-  const box=$("bulkPreview");box.innerHTML="";
-  const notice=document.createElement("p");notice.className="notice";notice.textContent="AI "+qs.length+" پوښتنې وپېژندلې. مهرباني وکړئ سم ځوابونه او نمرې یو ځل وګورئ.";box.append(notice);
-  qs.forEach((q,i)=>{const d=document.createElement("div");d.className="item";const h=document.createElement("b");h.textContent=(i+1)+". "+q.question_text+" — "+q.marks+" نمرې";d.append(h);q.options.forEach((o,j)=>{const p=document.createElement("div");p.textContent=["الف","ب","ج","د"][j]+": "+o+(q.correct_index===j?" ✓ سم ځواب":"");d.append(p)});box.append(d);});
-  $("bulkImport").disabled=false;status.textContent="بریالی شو: AI "+qs.length+" پوښتنې، سم ځوابونه او نمرې وپېژندلې.";
- }catch(e){status.textContent="AI ستونزه: "+(e.message||String(e));$("bulkImport").disabled=true;}
- finally{btn.disabled=false;btn.textContent="🤖 د AI په وسیله پوښتنې وپېژنه";}
-};
 
 $("previewBulk").onclick=previewImported;
 $("bulkImport").onclick=async()=>{
