@@ -1,8 +1,55 @@
 (()=>{const $=id=>document.getElementById(id),cfg=window.SARWAN_CONFIG||{};let db,user,role="student",exams=[],studentsCache=[],editingExamId=null,current=null,answers={},stream=null,interval=null,left=0,lang="ps",submitting=false,studentLiveRoom=null,liveMonitorTimer=null,liveRooms=new Map(),liveConnecting=new Set(),liveLoading=false;
 const tr={ps:{welcome:"ښه راغلاست!",intro:"د آنلاین امتحانونو او زده‌کوونکو د مدیریت مرکز",login:"ننوتل",register:"د زده‌کوونکي ثبت",dashboard:"ډشبورډ",exams:"امتحانونه",create:"نوی امتحان",results:"پایلې",start:"پیل",finish:"امتحان ختمول",logout:"وتل",admin:"مدیر",student:"زده‌کوونکی",available:"شته امتحانونه",none:"اوس مهال امتحان نشته"},fa:{welcome:"خوش آمدید!",intro:"مرکز مدیریت امتحان‌های آنلاین",login:"ورود",register:"ثبت‌نام شاگرد",dashboard:"داشبورد",exams:"امتحان‌ها",create:"امتحان جدید",results:"نتایج",start:"شروع",finish:"پایان امتحان",logout:"خروج",admin:"مدیر",student:"شاگرد",available:"امتحان‌های موجود",none:"فعلاً امتحانی موجود نیست"},en:{welcome:"Welcome!",intro:"Online examination and student management center",login:"Sign in",register:"Student registration",dashboard:"Dashboard",exams:"Exams",create:"New exam",results:"Results",start:"Start",finish:"Finish exam",logout:"Log out",admin:"Admin",student:"Student",available:"Available exams",none:"No exams available"}};
-const t=k=>tr[lang][k]||k;function say(s){$("message").textContent=s;$("message").classList.remove("hidden");}
-function translate(){document.body.classList.toggle("en",lang==="en");document.documentElement.dir=lang==="en"?"ltr":"rtl";document.documentElement.lang=lang;const m={welcome:"welcome",intro:"intro",login:"login",registerTitle:"register",dashTitle:"dashboard",examsTab:"exams",createTab:"create",resultsTab:"results",available:"available",myResults:"results",finish:"finish",logout:"logout"};Object.entries(m).forEach(([id,k])=>{if($(id))$(id).textContent=t(k)});}
-$("lang").onchange=e=>{lang=e.target.value;translate()};
+const t=k=>tr[lang][k]||k;
+const uiText={
+"د ډیټابیس د فعالولو لپاره config.js او schema.sql تنظیم کړئ.":"Configure config.js and schema.sql to connect the database.",
+"ننوتل":"Sign in","پاسورډ":"Password","د شاګردانو حسابونه":"Student Accounts","حسابونه یوازې مدیر له ډشبورډ څخه جوړوي.":"Accounts can only be created by the administrator from the dashboard.",
+"د سرتیفیکټ تصدیق":"Certificate Verification","د سرتیفیکټ آنلاین تصدیق":"Online Certificate Verification",
+"د سرتیفیکټ د ثبت شمېره":"Certificate Registration Number","سرتیفیکټ تصدیق کړه":"Verify Certificate",
+"نوی شاګرد جوړول":"Create New Student","د شاګرد ID — دلته خپل ID ولیکئ":"Student ID — enter the ID here",
+"د شاګرد بشپړ نوم":"Student Full Name","د پلار نوم":"Father's Name","د شاګرد ایمیل":"Student Email",
+"موقتي پاسورډ (لږ تر لږه ۸ توري)":"Temporary Password (at least 8 characters)","شاګرد جوړول":"Create Student",
+"د امتحان پیل نېټه":"Exam Start Date","د امتحان د پیل نېټه":"Exam Start Date","د امتحان د پیل مشخص وخت":"Exact Exam Start Time",
+"کوم شاګردان دا امتحان ورکړي؟":"Which students should take this exam?","پوښتنه ورزیاتول":"Add Question",
+"د دې پوښتنې نمرې":"Marks for this question","سم ځواب":"Correct Answer","پوښتنه":"Question",
+"د Word پوښتنې واردول":"Import Word Questions","د Word فایل (.docx) انتخاب کړئ (اختیاري)":"Choose Word file (.docx) (optional)",
+"یا د Word متن دلته کاپي او پیسټ کړئ":"Or paste Word text here","پوښتنې وګوره":"Preview Questions","ټولې پوښتنې واردول":"Import All Questions",
+"ژوندۍ کمرې":"Live Cameras","د امتحانونو ژوندۍ کمرې":"Live Exam Cameras","تازه کول":"Refresh",
+"د شاګردانو لېست":"Student List","لېست تازه کول":"Refresh List","د شاګردانو لېست لوستل کېږي...":"Loading student list...",
+"د شاګردانو لېست ونه لوستل شو: ":"Could not load student list: ","تر اوسه د شاګردانو حسابونه ونه موندل شول.":"No student accounts found yet.",
+"نوم ایډیټ":"Edit Name","شاګرد حذفول":"Delete Student","امتحان ایډیټ":"Edit Exam","امتحان حذفول":"Delete Exam",
+"شته امتحانونه":"Available Exams","نوی امتحان":"New Exam","پایلې":"Results","امتحانونه":"Exams",
+"د امتحانونو او زده‌کوونکو د مدیریت مرکز":"Online examination and student management center",
+"ښه راغلاست!":"Welcome!","ډشبورډ":"Dashboard","د شاګردانو لېست پورته کېږي...":"Loading students...",
+"د Word لوستلو کتابتون پورته نه شو؛ متن کاپي او پیسټ کړئ.":"Word reader failed to load; copy and paste the text instead.",
+"کمره فعاله کړه (اختیاري)":"Enable Camera (optional)","امتحان ختمول":"Finish Exam","امتحان":"Exam",
+"کمره اختیاري ده. که اجازه ورکړئ، مدیر به ژوندۍ ویډیو وویني؛ که اجازه ورنه کړئ، امتحان به عادي روان وي. ویډیو نه ثبتېږي او نه ذخیره کېږي.":"Camera access is optional. If allowed, the administrator can view the live video. The exam works normally without camera access. Video is not recorded or stored.",
+"کمره به د امتحان تر پای پورې فعاله وي.":"The camera remains active until the exam ends.",
+"د امتحان نوم، د پیل نېټه او وخت ولیکئ.":"Enter the exam title, start date, and time.",
+"لږ تر لږه یو شاګرد د دې امتحان لپاره وټاکئ.":"Select at least one student for this exam.",
+"یوازې مدیر شاګرد جوړولی شي.":"Only an administrator can create students.",
+"یوازې مدیر امتحان جوړولی شي.":"Only an administrator can create exams.",
+"یوازې مدیر پوښتنه ثبتولی شي.":"Only an administrator can add questions.",
+"دا برخه یوازې د زده‌کوونکو لپاره ده.":"This section is for students only.",
+"امتحان مو په بریالیتوب وسپاره. پایله به مدیر وګوري.":"Your exam was submitted successfully. The administrator will review the result.",
+"خپل سرتیفیکټ د QR Code سره وګورئ او چاپ یې کړئ":"View and print your certificate with QR code",
+"Excel فایل ښکته کول":"Download Excel file","د امتحانونو ژوندۍ کمرې":"Live Exam Cameras",
+"د پیل وخت: ":"Start time: ","امتحان لا نه دی پیل شوی":"The exam has not started yet",
+"د امتحان د پیل وخت باید راتلونکی وخت وي.":"The exam start time must be in the future.",
+"د امتحان موده باید له ۱ تر ۳۰۰ دقیقو وي.":"Exam duration must be between 1 and 300 minutes.",
+"د پوښتنې نمرې باید له ۱ تر ۱۰۰۰ پورې بشپړې شمېرې وي.":"Question marks must be a whole number from 1 to 1000."
+};
+function translatePage(){
+ const dict=lang==="en"?uiText:Object.fromEntries(Object.entries(uiText).map(([ps,en])=>[en,ps]));
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ let node;while((node=walker.nextNode())){const raw=node.nodeValue;const key=raw.trim();if(dict[key])node.nodeValue=raw.replace(key,dict[key]);}
+ document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(el=>{if(dict[el.placeholder])el.placeholder=dict[el.placeholder]});
+ document.querySelectorAll("label").forEach(el=>{const key=el.textContent.trim();if(dict[key])el.textContent=dict[key]});
+}
+function say(s){$("message").textContent=s;$("message").classList.remove("hidden");}
+function translate(){document.body.classList.toggle("en",lang==="en");document.documentElement.dir=lang==="en"?"ltr":"rtl";document.documentElement.lang=lang;translatePage();const m={welcome:"welcome",intro:"intro",login:"login",registerTitle:"register",dashTitle:"dashboard",examsTab:"exams",createTab:"create",resultsTab:"results",available:"available",myResults:"results",finish:"finish",logout:"logout"};Object.entries(m).forEach(([id,k])=>{if($(id))$(id).textContent=t(k)});}
+$("lang").onchange=e=>{lang=e.target.value;translate();};
+new MutationObserver(()=>{if(lang==="en")translatePage()}).observe(document.body,{subtree:true,childList:true,characterData:true});
 function showTab(tab){["exams","create","import","results","students","live"].forEach(x=>{if($("pane-"+x))$("pane-"+x).classList.toggle("hidden",x!==tab);const b=document.querySelector('[data-tab="'+x+'"]');if(b)b.classList.toggle("active",x===tab)});}
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 
