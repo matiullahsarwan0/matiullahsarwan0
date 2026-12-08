@@ -7,74 +7,71 @@
 <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#eef2f7;color:#10264b;font-family:Georgia,"Noto Naskh Arabic",Arial,sans-serif}
-.toolbar{max-width:1100px;margin:18px auto;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-button,.toolbar a{border:0;border-radius:9px;padding:12px 18px;background:#173d70;color:#fff;text-decoration:none;font-weight:bold;cursor:pointer}
-#loading{max-width:1000px;margin:30px auto;text-align:center;padding:24px;background:#fff;border-radius:12px}
-#error{display:none;max-width:1000px;margin:30px auto;text-align:center;padding:24px;color:#9f1239;background:#fff1f2;border:1px solid #fda4af;border-radius:12px}
-.certificate{display:none;position:relative;max-width:1100px;min-height:760px;margin:20px auto;padding:38px 48px;background:#fffdf7;border:12px double #bd922e;outline:3px solid #14365d;outline-offset:-22px;box-shadow:0 16px 45px #0f172a22;overflow:hidden}
-.certificate:before{content:"";position:absolute;inset:18px;border:2px solid #173d70;pointer-events:none}
-.certificate:after{content:"";position:absolute;width:520px;height:520px;border:2px solid #e8d9ad;border-radius:50%;opacity:.22;top:140px;left:calc(50% - 260px);box-shadow:0 0 0 18px #e8d9ad,0 0 0 38px #f5ebd1;pointer-events:none}
+body{margin:0;background:#edf1f7;color:#102b50;font-family:Georgia,"Noto Naskh Arabic",Arial,sans-serif}
+.toolbar{max-width:1200px;margin:16px auto;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.toolbar button,.toolbar a{border:0;border-radius:9px;padding:12px 18px;background:#102f59;color:#fff;text-decoration:none;font-weight:bold;cursor:pointer}
+#loading,#error{max-width:1100px;margin:28px auto;padding:22px;text-align:center;background:white;border-radius:12px}
+#error{display:none;background:#fff1f2;color:#9f1239}
+.certificate{display:none;position:relative;isolation:isolate;overflow:hidden;width:min(1500px,calc(100% - 24px));min-height:930px;margin:16px auto;padding:30px 42px 28px;background:radial-gradient(ellipse at center,#fffefb 0%,#fff9e9 100%);border:12px solid #c99a28;outline:5px solid #102e55;outline-offset:-23px;box-shadow:0 18px 55px #0f172a25}
+.certificate:before{content:"";position:absolute;inset:13px;border:3px solid #102e55;pointer-events:none;z-index:-1}
+.certificate:after{content:"";position:absolute;inset:0;background:linear-gradient(145deg,transparent 0 8%,#006747 8.2% 8.7%,#d8ad36 8.9% 9.2%,transparent 9.4% 90.6%,#d8ad36 90.8% 91.1%,#006747 91.3% 91.8%,transparent 92%);opacity:.9;pointer-events:none;z-index:-1}
+.corner{position:absolute;width:130px;height:130px;border:8px double #d5a52e;border-radius:10px;transform:rotate(45deg);opacity:.75;z-index:-1}
+.c1{top:-78px;left:-78px}.c2{top:-78px;right:-78px}.c3{bottom:-78px;left:-78px}.c4{bottom:-78px;right:-78px}
 .inner{position:relative;z-index:1}
-.topline{display:flex;justify-content:space-between;align-items:center;color:#173d70;font-size:13px;font-weight:bold;letter-spacing:1px}
-.logo{margin:4px auto 8px;width:76px;height:76px;border:3px solid #bd922e;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;background:#fff9e8}
-.academy{text-align:center;font-family:Georgia,serif;font-size:clamp(25px,4vw,42px);font-weight:bold;letter-spacing:1px;color:#102e56;margin:4px 0}
-.rule{height:4px;max-width:680px;margin:10px auto 18px;background:linear-gradient(90deg,transparent,#c49a36,#173d70,#c49a36,transparent)}
-.ribbon{text-align:center;font-family:Georgia,serif;font-size:clamp(22px,3vw,32px);font-style:italic;color:#c49a36;font-weight:bold;margin:12px 0}
-.intro{text-align:center;font-size:19px;margin:14px 0}
-.student{text-align:center;font-family:Georgia,serif;font-size:clamp(28px,4.5vw,46px);font-style:italic;font-weight:bold;border-bottom:2px solid #c49a36;max-width:760px;margin:8px auto;padding:8px 12px;color:#173d70}
-.father{text-align:center;font-size:19px;margin:12px 0}
-.passed{text-align:center;font-size:18px;margin:10px 0}
-.course{text-align:center;font-family:Georgia,serif;font-size:28px;font-weight:bold;color:#173d70;margin:10px auto 4px}
-.score{text-align:center;font-size:21px;font-weight:bold;color:#9b721e;margin:8px auto 14px}
-.message{text-align:center;font-style:italic;font-size:17px;margin:12px 0 24px}
-.bottom{display:grid;grid-template-columns:1fr 190px 1fr;gap:15px;align-items:end;margin-top:22px}
-.details{font-size:15px;line-height:2}.details b{color:#173d70}
-.qrbox{text-align:center;background:white;border:2px solid #173d70;border-radius:12px;padding:10px;width:170px;justify-self:center}
-#qr{display:block;width:140px;height:140px;margin:0 auto}
-.qrlabel{font-size:12px;font-weight:bold;margin-top:4px}
-.sign{text-align:center;border-top:1px solid #173d70;padding-top:8px;font-weight:bold}
-.manager{font-family:Georgia,serif;font-size:18px}
-.stamp{display:inline-flex;align-items:center;justify-content:center;width:90px;height:90px;border:3px double #1d4ed8;border-radius:50%;color:#1d4ed8;font-size:11px;font-weight:bold;text-align:center;transform:rotate(-12deg);margin:12px}
-.reg{text-align:center;margin:22px auto 0;padding:10px 16px;border:2px solid #bd922e;border-radius:8px;max-width:460px;background:#fff9e8;color:#173d70;font-weight:bold;direction:ltr;letter-spacing:1px}
-.reg small{display:block;direction:ltr;font-size:11px;color:#765719;letter-spacing:2px;margin-bottom:4px}
-.foot{text-align:center;font-size:11px;color:#53657b;margin-top:14px}
-@media(max-width:700px){.certificate{margin:8px;padding:30px 22px;min-height:0}.bottom{grid-template-columns:1fr 1fr}.qrbox{grid-column:1/-1;grid-row:1}.sign{min-width:0}.details{font-size:13px}.topline{font-size:10px}}
-@media print{
- @page{size:A4 landscape;margin:7mm}
- body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
- .toolbar,#loading,#error{display:none!important}
- .certificate{display:block!important;max-width:none;width:100%;height:190mm;min-height:0;margin:0;padding:28px 38px;box-shadow:none;page-break-inside:avoid}
-}
+.motto{display:flex;justify-content:space-between;color:#fff;background:linear-gradient(100deg,#092b52,#0b3a62);padding:15px 24px;border-bottom:7px solid #d5a52e;font:bold italic 17px Georgia,serif}
+.crest{width:128px;height:108px;margin:0 auto 2px;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#0b3562}
+.crest .laurel{font-size:24px;color:#c48d17;letter-spacing:5px}.crest .book{font-size:54px;line-height:1}.crest .stars{color:#c48d17;letter-spacing:8px}
+.academy{text-align:center;font:bold clamp(28px,4vw,56px) Georgia,serif;letter-spacing:1px;color:#092c55;margin:0 0 10px}
+.ribbon{position:relative;text-align:center;width:max-content;max-width:90%;margin:0 auto 12px;padding:7px 48px;background:linear-gradient(100deg,#09294d,#17466c,#09294d);border:4px solid #d2a22d;color:#f4d45d;font:bold italic clamp(25px,3.4vw,46px) Georgia,serif;box-shadow:0 5px 0 #8b651c}
+.intro{text-align:center;font:bold italic 27px Georgia,serif;color:#102f59;margin:10px 0}
+.student{position:relative;text-align:center;font:italic bold clamp(38px,5vw,70px) Georgia,serif;color:#0a315d;border-top:4px double #c69a35;border-bottom:4px double #c69a35;max-width:900px;margin:8px auto;padding:8px 18px}
+.father{text-align:center;font:26px Georgia,serif;margin:8px 0;color:#102e55}
+.passed{text-align:center;font:italic 24px Georgia,serif;margin:8px 0}
+.course{width:max-content;max-width:85%;text-align:center;margin:8px auto;padding:7px 46px;border-radius:50px;border:4px solid #d2a22d;background:linear-gradient(100deg,#09294d,#17466c,#09294d);color:#fff;font:bold italic 32px Georgia,serif}
+.score{text-align:center;font:bold 27px Georgia,serif;color:#092b52;margin:8px auto}
+.message{text-align:center;font:italic 22px Georgia,serif;margin:8px auto 14px}
+.lower{display:grid;grid-template-columns:1.2fr .85fr 1fr;gap:24px;align-items:end;margin-top:12px}
+.details{font:20px/1.9 Georgia,serif}.details b{color:#102e55}
+.seal{width:150px;height:150px;border:5px double #1748a0;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;color:#1748a0;font:bold 14px Georgia,serif;transform:rotate(-12deg);margin:8px auto}
+.qrpanel{justify-self:center;text-align:center;width:190px;padding:12px;background:#fff;border:4px double #12365e;border-radius:14px}
+#qr{display:block;width:150px;height:150px;margin:0 auto}
+.qrlabel{font:bold 17px Arial,sans-serif;margin-top:4px}
+.reg{width:max-content;max-width:100%;margin:12px auto 0;padding:8px 24px;background:#fff5d9;border:3px solid #c99a28;border-radius:12px;text-align:center;color:#102e55;direction:ltr;font:bold 25px Arial,sans-serif;letter-spacing:1px}
+.reg small{display:block;font:bold 13px Georgia,serif;letter-spacing:2px;margin-bottom:4px}
+.signature{justify-self:center;text-align:center;min-width:260px}
+.signature img{display:block;width:220px;height:90px;object-fit:contain;margin:0 auto -2px}
+.sigline{height:2px;background:#c99a28;margin:0 auto 7px;width:90%}
+.manager{font:bold 25px Georgia,serif;color:#102e55}.role{font:italic 20px Georgia,serif}
+.foot{text-align:center;color:#53657b;font:13px Arial,sans-serif;margin-top:12px}
+@media(max-width:800px){.certificate{padding:22px 18px;min-height:0}.motto{font-size:11px;padding:9px}.crest{height:80px}.crest .book{font-size:40px}.lower{grid-template-columns:1fr 1fr;gap:10px}.qrpanel{grid-column:1/-1;grid-row:1}.signature{min-width:0}.details{font-size:15px}.seal{width:100px;height:100px;font-size:10px}.father{font-size:19px}.passed{font-size:18px}.course{font-size:24px}.message{font-size:17px}}
+@media print{@page{size:A4 landscape;margin:5mm}body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.toolbar,#loading,#error{display:none!important}.certificate{display:block!important;width:100%;height:190mm;min-height:0;margin:0;padding:16px 28px;border-width:9px;box-shadow:none;break-inside:avoid}.motto{padding:8px 18px}.crest{height:76px}.crest .book{font-size:40px}.academy{font-size:32px}.ribbon{font-size:27px}.intro{font-size:19px}.student{font-size:43px}.father{font-size:18px}.passed{font-size:17px}.course{font-size:23px}.score{font-size:19px}.message{font-size:16px}.lower{margin-top:3px}.details{font-size:14px}.qrpanel{width:145px;padding:6px}#qr{width:115px;height:115px}.signature img{width:165px;height:58px}.manager{font-size:18px}.role{font-size:15px}.reg{font-size:17px;margin-top:4px}.foot{font-size:9px;margin-top:4px}}
 </style>
 </head>
 <body>
 <div class="toolbar"><button onclick="window.print()">سرتیفیکټ چاپ / PDF</button><a id="verifyLink" href="verify.html">آنلاین تصدیق</a></div>
-<div id="loading">سرتیفیکټ پورته کېږي، مهرباني وکړئ انتظار وکړئ...</div>
-<div id="error"></div>
+<div id="loading">سرتیفیکټ پورته کېږي، مهرباني وکړئ انتظار وکړئ...</div><div id="error"></div>
 <section class="certificate" id="certificate">
- <div class="inner">
-  <div class="topline"><span>LEARN TODAY • LEAD TOMORROW</span><span>KNOWLEDGE BUILDS THE FUTURE</span></div>
-  <div class="logo">🎓</div>
-  <h1 class="academy">SARWAN EDUCATION ACADEMY</h1>
-  <div class="rule"></div>
-  <div class="ribbon">Certificate of Achievement</div>
-  <div class="intro">دا تصدیق کېږي چې</div>
-  <div class="student" id="studentName">—</div>
-  <div class="father">د پلار نوم: <b id="fatherName">—</b></div>
-  <div class="passed">په بریالیتوب سره یې د لاندې کورس / امتحان بشپړ کړی دی</div>
-  <div class="course" id="courseName">—</div>
-  <div class="score">ترلاسه شوې نمرې: <span id="score">—</span> <span id="percent"></span></div>
-  <div class="message">موږ ستاسو د هڅو او لاسته راوړنې ستاینه کوو. د لا زیاتو بریاوو په هیله!</div>
-  <div class="bottom">
-   <div class="details"><div>د صادرېدو نېټه: <b id="issueDate">—</b></div><div>اداره: <b>Sarwan Education Academy</b></div><div class="stamp">OFFICIAL<br>ACADEMY<br>SEAL</div></div>
-   <div class="qrbox"><canvas id="qr" width="140" height="140"></canvas><div class="qrlabel">SCAN TO VERIFY</div></div>
-   <div class="sign"><div class="manager">Matiullah Sarwan</div><div>Manager</div><div style="font-size:12px;margin-top:5px">SARWAN EDUCATION ACADEMY</div></div>
-  </div>
-  <div class="reg"><small>ONLINE REGISTRATION NO.</small><span id="registration">—</span></div>
-  <div class="foot">دا سرتیفیکټ د آنلاین ثبت شمېرې او QR Code له لارې په رسمي ویبپاڼه کې تصدیق کېدای شي.</div>
- </div>
-</section>
+<div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div>
+<div class="inner">
+<div class="motto"><span>Learn Today... Lead Tomorrow...</span><span>Knowledge Builds a Better Future</span></div>
+<div class="crest"><div class="stars">★ ★ ★</div><div class="laurel">❧　❧</div><div class="book">📖</div></div>
+<h1 class="academy">SARWAN EDUCATION ACADEMY</h1>
+<div class="ribbon">Certificate of Achievement</div>
+<div class="intro">This is to certify that</div>
+<div class="student" id="studentName">—</div>
+<div class="father">Son of: <b id="fatherName">—</b></div>
+<div class="passed">has successfully passed the examination of</div>
+<div class="course" id="courseName">—</div>
+<div class="score">with an outstanding score of <span id="percent">—</span></div>
+<div class="message">We are proud of your hard work and excellent performance.<br>Keep striving for greater success!</div>
+<div class="lower">
+<div class="details"><div>Student Name: <b id="detailName">—</b></div><div>Father's Name: <b id="detailFather">—</b></div><div>Course Name: <b id="detailCourse">—</b></div><div class="seal">SARWAN EDUCATION<br>ACADEMY<br>✦ OFFICIAL SEAL ✦</div></div>
+<div class="qrpanel"><div class="qrlabel">SCAN TO VERIFY</div><canvas id="qr" width="150" height="150"></canvas></div>
+<div class="signature"><img alt="Manager signature" src="data:image/png;base64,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"><div class="sigline"></div><div class="manager">Matiullah Sarwan</div><div class="role">Manager</div></div>
+</div>
+<div class="reg"><small>Online Registration No.</small><span id="registration">—</span></div>
+<div class="foot">This certificate is officially verifiable through its unique registration number and QR code.</div>
+</div></section>
 <script>
 const $=id=>document.getElementById(id);
 async function loadCertificate(){
@@ -87,15 +84,14 @@ async function loadCertificate(){
   const data=await response.json();
   if(!response.ok||!data.found)throw new Error(data.message||data.error||"دا سرتیفیکټ ونه موندل شو.");
   const c=data.certificate;
-  $("studentName").textContent=c.student_name;$("fatherName").textContent=c.father_name||"نه دی ثبت شوی";
-  $("courseName").textContent=c.course_name;$("score").textContent=c.score+" / "+c.total;
-  $("percent").textContent="("+Number(c.percentage).toFixed(2)+"%)";
-  $("issueDate").textContent=new Date(c.issued_at).toLocaleDateString("ps-AF");
+  $("studentName").textContent=c.student_name;$("fatherName").textContent=c.father_name||"—";
+  $("detailName").textContent=c.student_name;$("detailFather").textContent=c.father_name||"—";$("detailCourse").textContent=c.course_name;
+  $("courseName").textContent=c.course_name;$("percent").textContent=Number(c.percentage).toFixed(2)+"%";
   $("registration").textContent=c.registration_no;
   const verifyUrl=location.origin+"/verify.html?number="+encodeURIComponent(c.registration_no);
   $("verifyLink").href=verifyUrl;
   if(!window.QRCode)throw new Error("QR Code کتابتون پورته نه شو؛ انټرنېټ وګورئ.");
-  await QRCode.toCanvas($("qr"),verifyUrl,{width:140,margin:1,errorCorrectionLevel:"H"});
+  await QRCode.toCanvas($("qr"),verifyUrl,{width:150,margin:1,errorCorrectionLevel:"H"});
   $("loading").style.display="none";$("certificate").style.display="block";
   document.title="Certificate - "+c.student_name+" - Sarwan Education Academy";
  }catch(e){$("loading").style.display="none";$("error").style.display="block";$("error").textContent=e.message||"سرتیفیکټ ونه موندل شو.";}
